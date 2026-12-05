@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hobi Deposu | İp ve Hobi Malzemeleri</title>
+<meta name="description" content="Hobi Deposu: ip, zincir, kanca ve hobi malzemeleri. Instagram canlı yayınlarında satış.">
+<meta property="og:title" content="Hobi Deposu">
+<meta property="og:description" content="İp ve hobi malzemelerinin deposu. Canlı yayın takvimi ve ürünler.">
+<meta property="og:image" content="https://hobideposu.github.io/logo.png">
+<meta name="theme-color" content="#4A1E0C">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="liveBar" class="live-bar" hidden>
+  <span class="dot"></span><span>Şu an canlı yayındayız!</span>
+  <a class="live-link" data-ig href="#">Yayına katıl →</a>
+</div>
+<div id="notice" class="notice" hidden></div>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a href="#top" class="brand"><img src="logo.png" alt="" width="52" height="52"><span>Hobi Deposu</span></a>
+    <nav class="nav" aria-label="Ana menü">
+      <a href="#takvim">Yayın Takvimi</a>
+      <a href="#urunler">Ürünler</a>
+      <a href="#siparis">Nasıl Sipariş?</a>
+      <a href="#sss">SSS</a>
+      <a href="#hakkimizda">Hakkımızda</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero wrap">
+    <div class="hero-text">
+      <span class="pill"><span class="dot"></span>Instagram'da canlı yayınla satış</span>
+      <h1>İp ve hobi malzemelerinin <em>deposu</em></h1>
+      <p class="lead">Rengârenk ipleri, zincirleri, kancaları ve hobi malzemelerini canlı yayında tanıtıyor, sorularını anında yanıtlıyoruz. Yayına katıl, beğendiğini kap, kapına gelsin.</p>
+      <div class="next-live" id="nextLive" hidden>
+        <span class="next-label">Sonraki yayın</span>
+        <strong id="nextWhen"></strong>
+        <span id="nextCountdown" class="countdown"></span>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn-primary" data-ig href="#">Instagram'da takip et</a>
+        <a class="btn btn-outline" href="#urunler">Ürünlere göz at</a>
+      </div>
+    </div>
+    <div class="hero-art"><div class="hero-circle"><img src="logo.png" alt="Hobi Deposu logosu"></div></div>
+  </section>
+
+  <section id="takvim" class="band-dark">
+    <div class="wrap section">
+      <div class="section-head">
+        <h2>Canlı yayın takvimi</h2>
+        <p>Yeni gelen ürünler, kampanyalar ve sürprizler yayında.</p>
+      </div>
+      <div id="schedule" class="schedule-grid"><p class="muted-light">Yükleniyor…</p></div>
+    </div>
+  </section>
+
+  <section id="urunler" class="wrap section">
+    <div class="section-head">
+      <h2>Ürünlerimiz</h2>
+      <p>Beğendiğin ürünü yayında sor ya da hemen WhatsApp'tan mesaj at.</p>
+    </div>
+    <div class="toolbar">
+      <div id="filters" class="filters" role="tablist" aria-label="Kategoriler"></div>
+      <label class="search"><span class="sr-only">Ürün ara</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="search" type="search" placeholder="Ürün ara…">
+      </label>
+    </div>
+    <div id="products" class="product-grid"><p class="muted">Yükleniyor…</p></div>
+  </section>
+
+  <section id="siparis" class="band-pink">
+    <div class="wrap section">
+      <div class="section-head"><h2>Nasıl sipariş verilir?</h2></div>
+      <ol class="steps">
+        <li><span class="num">1</span><h3>Yayına katıl</h3><p>Instagram canlı yayınında ürünleri yakından gör.</p></li>
+        <li><span class="num">2</span><h3>Ürünü seç</h3><p>Yoruma ürünün adını ve rengini yaz ya da WhatsApp'tan yaz.</p></li>
+        <li><span class="num">3</span><h3>Ödemeyi yap</h3><p id="payText">Ödeme bilgileri yayında ve mesajla paylaşılır.</p></li>
+        <li><span class="num">4</span><h3>Kargon gelsin</h3><p id="shipText">Siparişin özenle paketlenip kargoya verilir.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="galeri" class="wrap section" hidden>
+    <div class="section-head">
+      <h2>Sizin elinizden</h2>
+      <p>Hobi Deposu malzemeleriyle yapılan işler. Sen de paylaş, burada yer al!</p>
+    </div>
+    <div id="gallery" class="gallery"></div>
+  </section>
+
+  <section id="sss" class="band-cream">
+    <div class="wrap section faq-layout">
+      <div>
+        <h2>İp rehberi</h2>
+        <ul class="guide">
+          <li><strong>Bebek örgüsü:</strong> yumuşak bebek ipi, akrilik veya pamuk.</li>
+          <li><strong>Amigurumi:</strong> pamuk ip, 2–3 mm tığ.</li>
+          <li><strong>Anahtarlık:</strong> küçük bir amigurumi, anahtarlık halkası ve zincir.</li>
+          <li><strong>Hırka ve kazak:</strong> yün karışımlı ip, 4–5 mm şiş.</li>
+          <li><strong>Battaniye:</strong> kadife ip, hızlı ve yumuşacık.</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Sık sorulan sorular</h2>
+        <div id="faq" class="faq"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="hakkimizda" class="wrap section about">
+    <h2>Hakkımızda</h2>
+    <p id="aboutText">Hobi Deposu, örgüye ve el işine gönül veren herkes için kaliteli ve uygun fiyatlı malzemeleri bir araya getirmek için doğdu.</p>
+    <div class="btn-row center">
+      <a class="btn btn-primary" data-ig href="#">Instagram</a>
+      <a class="btn btn-outline" data-wa href="#">WhatsApp</a>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© <span id="year"></span> Hobi Deposu</span>
+    <span class="love">Bu site, en sevdiğim girişimciye sevgiyle hazırlandı ♥</span>
+  </div>
+</footer>
+
+<a class="wa-float" data-wa href="#" aria-label="WhatsApp'tan yaz">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c.3 2 2.5 4.2 4.5 4.5l1-1.2 2 1-.4 1.4c-3.6.6-7.4-3.2-6.8-6.8L10.7 8l1 2z"/></svg>
+</a>
+
+<script src="config.js"></script>
+<script src="ornek-veri.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
