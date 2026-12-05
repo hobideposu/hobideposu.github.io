@@ -310,6 +310,27 @@
     renderFaq(d.SSS || []);
   }
 
+
+  /* ---------- takvim penceresi ---------- */
+  var cal = $("takvim");
+  function openCal() {
+    if (!cal.open) { if (cal.showModal) cal.showModal(); else cal.setAttribute("open", ""); }
+    document.body.classList.add("cal-open");
+  }
+  function closeCal() {
+    if (cal.close) cal.close(); else cal.removeAttribute("open");
+  }
+  cal.addEventListener("close", function () {
+    document.body.classList.remove("cal-open");
+    if (location.hash === "#takvim") history.replaceState(null, "", location.pathname + location.search);
+  });
+  document.querySelectorAll("[data-open-cal]").forEach(function (b) {
+    b.addEventListener("click", function (e) { e.preventDefault(); openCal(); });
+  });
+  cal.querySelector(".cal-close").addEventListener("click", closeCal);
+  cal.addEventListener("click", function (e) { if (e.target === cal) closeCal(); });
+  if (location.hash === "#takvim") openCal();
+
   $("year").textContent = new Date().getFullYear();
   $("search").addEventListener("input", function (e) {
     state.query = e.target.value;
