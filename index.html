@@ -27,7 +27,7 @@
   <div class="wrap header-inner">
     <a href="#top" class="brand"><img src="logo.png" alt="" width="52" height="52"><span>Hobi Deposu</span></a>
     <nav class="nav" aria-label="Ana menü">
-      <a href="#takvim">Yayın Takvimi</a>
+      <a href="#takvim" data-open-cal>Yayın Takvimi</a>
       <a href="#urunler">Ürünler</a>
       <a href="#siparis">Nasıl Sipariş?</a>
       <a href="#sss">SSS</a>
@@ -46,6 +46,7 @@
         <span class="next-label">Sonraki yayın</span>
         <strong id="nextWhen"></strong>
         <span id="nextCountdown" class="countdown"></span>
+        <button type="button" class="cal-link" data-open-cal>Takvimi gör →</button>
       </div>
       <div class="btn-row">
         <a class="btn btn-primary" data-ig href="#">Instagram'da takip et</a>
@@ -55,15 +56,18 @@
     <div class="hero-art"><div class="hero-circle"><img src="logo.png" alt="Hobi Deposu logosu"></div></div>
   </section>
 
-  <section id="takvim" class="band-dark">
-    <div class="wrap section">
-      <div class="section-head">
-        <h2>Canlı yayın takvimi</h2>
-        <p>Yeni gelen ürünler, kampanyalar ve sürprizler yayında.</p>
+  <dialog id="takvim" class="cal-modal" aria-labelledby="takvimBaslik">
+    <div class="cal-inner">
+      <div class="cal-head">
+        <div class="section-head">
+          <h2 id="takvimBaslik">Canlı yayın takvimi</h2>
+          <p>Yeni gelen ürünler, kampanyalar ve sürprizler yayında.</p>
+        </div>
+        <button type="button" class="cal-close" aria-label="Takvimi kapat">×</button>
       </div>
       <div id="schedule" class="schedule-grid"><p class="muted-light">Yükleniyor…</p></div>
     </div>
-  </section>
+  </dialog>
 
   <section id="urunler" class="wrap section">
     <div class="section-head">
