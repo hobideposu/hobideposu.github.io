@@ -269,3 +269,4 @@ body.cal-open{overflow:hidden}
 .ship-strip strong{font-family:'Fraunces',serif;font-size:19px;letter-spacing:.01em}
 .ship-strip .ship-sub{color:#FFE3E8;font-weight:600}
 @media (max-width:640px){.ship-strip .ship-sub{display:none}.ship-strip strong{font-size:16px}.ship-strip .ship-truck{width:42px}}
+.ship-note{background:var(--pink-soft);color:var(--pink-dark);border-radius:12px;padding:10px 14px;font-weight:600}.ship-note[hidden]{display:none}

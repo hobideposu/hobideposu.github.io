@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=16">
+<link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
 
@@ -26,7 +26,7 @@
     <circle class="wheel" cx="26" cy="56" r="8"/><circle class="hub" cx="26" cy="56" r="3"/>
     <circle class="wheel" cx="88" cy="56" r="8"/><circle class="hub" cx="88" cy="56" r="3"/>
   </svg>
-  <span><strong><span id="shipAmount">1.500 TL</span> üzeri kargo bedava!</strong><span class="ship-sub"> Siparişin <span id="shipAmount2">1.500 TL</span> ve üzeriyse kargo bizden.</span></span>
+  <span><strong>Site siparişlerinde <span id="shipAmount" class="ship-amt">1.500 TL</span> üzeri kargo bedava!</strong><span class="ship-sub" id="shipAmount2"> Canlı yayın alışverişlerinde geçerli değildir.</span></span>
 </div>
 <div id="liveBar" class="live-bar" hidden>
   <span class="dot"></span><span>Şu an canlı yayındayız!</span>
@@ -128,6 +128,7 @@
         <article class="order-card">
           <h3 class="order-title"><span class="order-num">2</span>Yayın Dışı Sipariş</h3>
           <p>Yayını beklemek istemiyor musun? İstediğin ürünü WhatsApp'tan ya da Instagram'dan bize yaz, siparişini hemen hazırlayalım.</p>
+          <p class="ship-note" data-ship-note>🚚 Site üzerinden verilen <strong class="ship-amt">1.500 TL</strong> ve üzeri siparişlerde <strong>kargo bedava!</strong></p>
           <div class="btn-row">
             <a class="btn btn-primary" data-wa href="#">WhatsApp'tan yaz</a>
             <a class="btn btn-outline" data-ig href="#">Instagram'dan yaz</a>
@@ -185,8 +186,8 @@
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c.3 2 2.5 4.2 4.5 4.5l1-1.2 2 1-.4 1.4c-3.6.6-7.4-3.2-6.8-6.8L10.7 8l1 2z"/></svg>
 </a>
 
-<script src="config.js?v=16"></script>
-<script src="ornek-veri.js?v=16"></script>
-<script src="app.js?v=16"></script>
+<script src="config.js?v=17"></script>
+<script src="ornek-veri.js?v=17"></script>
+<script src="app.js?v=17"></script>
 </body>
 </html>

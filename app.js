@@ -293,8 +293,8 @@
     var off = raw != null && no(raw);
     var amount = money(raw) || "1.500 TL";
     $("shipBanner").hidden = off;
-    $("shipAmount").textContent = amount;
-    $("shipAmount2").textContent = amount;
+    document.querySelectorAll(".ship-amt").forEach(function (n) { n.textContent = amount; });
+    document.querySelectorAll("[data-ship-note]").forEach(function (n) { n.hidden = off; });
   }
 
   /* ---------- galeri & sss ---------- */
