@@ -309,7 +309,80 @@
     renderProducts(d.Urunler || []);
     renderGallery(d.Galeri || []);
     renderFaq(d.SSS || []);
+    renderCats(d.Urunler || []);
+    route(false);
   }
+
+  /* ---------- sayfalar (ana sayfa, kategoriler, bölümler) ---------- */
+  function slug(s) { return norm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+  function categories(products) {
+    var list = [];
+    products.forEach(function (p) {
+      if (!p.kategori) return;
+      var f = list.filter(function (c) { return c.name === p.kategori; })[0];
+      if (f) f.count++; else list.push({ name: p.kategori, count: 1 });
+    });
+    return list;
+  }
+  function renderCats(products) {
+    var cats = categories(products);
+    var bar = $("catLinks"); bar.textContent = "";
+    var all = el("a", "cat-link", "Tüm Ürünler"); all.href = "#urunler"; all.dataset.cat = "";
+    bar.appendChild(all);
+    var cards = $("catCards"); cards.textContent = "";
+    cats.forEach(function (c) {
+      var a = el("a", "cat-link", c.name); a.href = "#kategori-" + slug(c.name); a.dataset.cat = c.name;
+      bar.appendChild(a);
+      var card = el("a", "cat-card"); card.href = a.href;
+      card.appendChild(el("h3", null, c.name));
+      card.appendChild(el("span", "cat-count", c.count + " ürün"));
+      card.appendChild(el("span", "cat-go", "Ürünleri gör →"));
+      cards.appendChild(card);
+    });
+    var allCard = el("a", "cat-card all"); allCard.href = "#urunler";
+    allCard.appendChild(el("h3", null, "Tüm Ürünler"));
+    allCard.appendChild(el("span", "cat-count", products.length + " ürün"));
+    allCard.appendChild(el("span", "cat-go", "Hepsini gör →"));
+    cards.appendChild(allCard);
+  }
+  var VIEWS = ["siparis", "sss", "hakkimizda"];
+  function route(scroll) {
+    var h = decodeURIComponent(location.hash.replace(/^#/, ""));
+    var view = "home", cat = null;
+    if (h === "urunler") { view = "urunler"; cat = "Tümü"; }
+    else if (h.indexOf("kategori-") === 0) {
+      var products = (state.data && state.data.Urunler) || [];
+      var found = categories(products).filter(function (c) { return "kategori-" + slug(c.name) === h; })[0];
+      if (found) { view = "urunler"; cat = found.name; }
+    }
+    else if (VIEWS.indexOf(h) > -1) view = h;
+    document.querySelectorAll("[data-view]").forEach(function (s) {
+      s.classList.toggle("view-off", s.dataset.view !== view);
+    });
+    if (view === "urunler" && state.data) {
+      state.filter = cat;
+      $("urunBaslik").textContent = cat === "Tümü" ? "Tüm ürünler" : cat;
+      renderFilters(state.data.Urunler || []);
+      renderProducts(state.data.Urunler || []);
+    }
+    document.querySelectorAll(".cat-link").forEach(function (a) {
+      var on = view === "urunler" && (a.dataset.cat === "" ? cat === "Tümü" : a.dataset.cat === cat);
+      if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    document.querySelectorAll("[data-nav]").forEach(function (a) {
+      if (a.dataset.nav === view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    if (scroll) window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", function () { route(true); });
+  document.querySelectorAll("[data-home]").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      if (location.hash) history.pushState(null, "", location.pathname + location.search);
+      route(true);
+    });
+  });
+  window.addEventListener("popstate", function () { route(true); });
 
 
   /* ---------- takvim penceresi ---------- */
@@ -332,6 +405,7 @@
   cal.addEventListener("click", function (e) { if (e.target === cal) closeCal(); });
   if (location.hash === "#takvim") openCal();
 
+  route(false);
   $("year").textContent = new Date().getFullYear();
   $("search").addEventListener("input", function (e) {
     state.query = e.target.value;

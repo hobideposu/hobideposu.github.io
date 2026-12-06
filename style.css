@@ -176,3 +176,24 @@ body.cal-open{overflow:hidden}
 .order-steps strong{color:var(--brown)}
 .order-card h3.order-title{display:flex;align-items:center;gap:12px;font-family:'Fraunces',serif;font-size:clamp(24px,3vw,30px);font-weight:700;line-height:1.15;color:var(--brown);padding-bottom:14px;border-bottom:2px solid var(--pink-soft)}
 .order-num{flex:none;width:40px;height:40px;border-radius:50%;background:var(--pink);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-family:'Nunito',sans-serif;font-size:18px;font-weight:800}
+
+/* Sayfa görünümleri */
+.view-off{display:none!important}
+#filters{display:none}
+.nav a[aria-current="page"]{color:var(--pink)}
+.cat-bar{border-top:1px solid var(--line)}
+.cat-inner{display:flex;gap:8px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+.cat-inner::-webkit-scrollbar{display:none}
+.cat-link{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:6px 16px;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--brown);font-weight:800;text-decoration:none;white-space:nowrap}
+.cat-link:hover{border-color:var(--pink);color:var(--pink)}
+.cat-link[aria-current="page"]{background:var(--brown);border-color:var(--brown);color:#fff}
+.home-cats{padding-top:24px}
+.cat-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:18px}
+.cat-card{display:flex;flex-direction:column;gap:8px;padding:26px;border-radius:var(--radius);background:var(--sand);color:var(--brown);text-decoration:none;transition:transform .15s}
+.cat-card:hover{transform:translateY(-3px)}
+.cat-card:nth-child(3n+2){background:var(--pink-soft)}
+.cat-card:nth-child(3n){background:#F3E6DA}
+.cat-card h3{font-family:'Fraunces',serif;font-size:26px;margin:0}
+.cat-card .cat-count{color:var(--muted);font-weight:700}
+.cat-card .cat-go{margin-top:auto;padding-top:10px;color:var(--pink);font-weight:800}
+.cat-card.all{background:var(--brown);color:var(--cream)}.cat-card.all .cat-count{color:#F1D9CC}.cat-card.all .cat-go{color:var(--pink-light)}

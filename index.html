@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 
@@ -25,19 +25,22 @@
 
 <header class="site-header">
   <div class="wrap header-inner">
-    <a href="#top" class="brand"><img src="logo.png" alt="" width="52" height="52"><span>Hobi Deposu</span></a>
+    <a href="#" class="brand" data-home><img src="logo.png" alt="" width="52" height="52"><span>Hobi Deposu</span></a>
     <nav class="nav" aria-label="Ana menü">
+      <a href="#" data-home data-nav="home">Ana Sayfa</a>
       <a href="#takvim" data-open-cal>Yayın Takvimi</a>
-      <a href="#urunler">Ürünler</a>
-      <a href="#siparis">Nasıl Sipariş?</a>
-      <a href="#hakkimizda">Hakkımızda</a>
-      <a href="#sss">Sorularınız</a>
+      <a href="#siparis" data-nav="siparis">Nasıl Sipariş?</a>
+      <a href="#hakkimizda" data-nav="hakkimizda">Hakkımızda</a>
+      <a href="#sss" data-nav="sss">Sorularınız</a>
     </nav>
   </div>
+  <nav class="cat-bar" aria-label="Ürün kategorileri">
+    <div class="wrap cat-inner" id="catLinks"></div>
+  </nav>
 </header>
 
 <main id="top">
-  <section class="hero wrap">
+  <section class="hero wrap" data-view="home">
     <div class="hero-text">
       <span class="pill"><span class="dot"></span>Instagram'da canlı yayınla satış</span>
       <h1>İp ve hobi malzemelerinin <em>deposu</em></h1>
@@ -56,6 +59,14 @@
     <div class="hero-art"><div class="hero-circle"><img src="logo.png" alt="Hobi Deposu logosu"></div></div>
   </section>
 
+  <section id="kategoriler" class="wrap section home-cats" data-view="home">
+    <div class="section-head">
+      <h2>Kategoriler</h2>
+      <p>Aradığın malzemenin kategorisine tıkla, o ürünleri gör.</p>
+    </div>
+    <div id="catCards" class="cat-cards"></div>
+  </section>
+
   <dialog id="takvim" class="cal-modal" aria-labelledby="takvimBaslik">
     <div class="cal-inner">
       <div class="cal-head">
@@ -69,9 +80,9 @@
     </div>
   </dialog>
 
-  <section id="urunler" class="wrap section">
+  <section id="urunler" class="wrap section" data-view="urunler">
     <div class="section-head">
-      <h2>Ürünlerimiz</h2>
+      <h2 id="urunBaslik">Tüm ürünler</h2>
       <p>Beğendiğin ürünü yayında sor ya da hemen WhatsApp'tan mesaj at.</p>
     </div>
     <div class="toolbar">
@@ -84,7 +95,7 @@
     <div id="products" class="product-grid"><p class="muted">Yükleniyor…</p></div>
   </section>
 
-  <section id="siparis" class="band-pink">
+  <section id="siparis" class="band-pink" data-view="siparis">
     <div class="wrap section">
       <div class="section-head">
         <h2>Nasıl sipariş verilir?</h2>
@@ -113,7 +124,7 @@
     </div>
   </section>
 
-  <section id="galeri" class="wrap section" hidden>
+  <section id="galeri" class="wrap section" data-view="home" hidden>
     <div class="section-head">
       <h2>Sizin elinizden</h2>
       <p>Hobi Deposu malzemeleriyle yapılan işler. Sen de paylaş, burada yer al!</p>
@@ -121,7 +132,7 @@
     <div id="gallery" class="gallery"></div>
   </section>
 
-  <section id="sss" class="band-cream">
+  <section id="sss" class="band-cream" data-view="sss">
     <div class="wrap section faq-layout">
       <div>
         <h2>İp rehberi</h2>
@@ -140,7 +151,7 @@
     </div>
   </section>
 
-  <section id="hakkimizda" class="wrap section about">
+  <section id="hakkimizda" class="wrap section about" data-view="hakkimizda">
     <h2>Hakkımızda</h2>
     <p id="aboutText">Hobi Deposu, örgüye ve el işine gönül veren herkes için kaliteli ve uygun fiyatlı malzemeleri bir araya getirmek için doğdu.</p>
     <div class="btn-row center">
@@ -161,8 +172,8 @@
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c.3 2 2.5 4.2 4.5 4.5l1-1.2 2 1-.4 1.4c-3.6.6-7.4-3.2-6.8-6.8L10.7 8l1 2z"/></svg>
 </a>
 
-<script src="config.js?v=7"></script>
-<script src="ornek-veri.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="config.js?v=8"></script>
+<script src="ornek-veri.js?v=8"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
