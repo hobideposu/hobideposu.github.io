@@ -261,3 +261,27 @@ body.cal-open{overflow:hidden}
 .brand-tag{font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;color:#fff;background:var(--pink);padding:3px 10px;border-radius:999px;margin-top:4px;align-self:flex-start;letter-spacing:.02em}
 .pill-row{display:flex;flex-wrap:wrap;gap:10px}
 .pill-trade{background:var(--brown)!important;color:#fff!important;border-color:var(--brown)!important}
+
+/* Toptan satış */
+.menu-link.menu-trade{background:var(--pink);color:#fff}
+.menu-link.menu-trade:hover,.menu-link.menu-trade[aria-current="page"]{background:var(--pink-dark);color:#fff}
+a.pill-trade{text-decoration:none}a.pill-trade:hover{background:var(--brown-2)!important}
+.trade-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,64px);align-items:start}
+.trade-intro{display:flex;flex-direction:column;gap:16px}
+.trade-intro h2{font-size:clamp(30px,4vw,44px)}
+.trade-intro p{margin:0;font-size:18px}
+.trade-points{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;font-weight:700;color:var(--brown)}
+.trade-points li::before{content:"✓";display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-right:10px;border-radius:50%;background:var(--pink);color:#fff;font-size:14px}
+.trade-form{background:#fff;border-radius:var(--radius);padding:clamp(22px,3vw,34px);display:flex;flex-direction:column;gap:16px;box-shadow:0 10px 30px rgba(74,30,12,.08)}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-weight:800;color:var(--brown)}
+.field input,.field textarea{font:inherit;font-size:16px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--cream);color:var(--ink);min-height:48px;resize:vertical}
+.field input:focus,.field textarea:focus{outline:0;border-color:var(--pink);background:#fff}
+.field input[aria-invalid="true"],.field textarea[aria-invalid="true"]{border-color:#C0392B}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--muted);cursor:pointer}
+.consent input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--pink)}
+.form-error{margin:0;color:#B3261E;font-weight:700}
+.form-done{display:flex;flex-direction:column;gap:4px;background:#E7F5EC;color:#1F6B3A;border-radius:14px;padding:16px 18px}
+.form-done[hidden],.form-error[hidden]{display:none}
+.trade-form .btn{align-self:flex-start}
+@media (max-width:800px){.trade-layout{grid-template-columns:minmax(0,1fr)}.trade-form .btn{align-self:stretch}}
