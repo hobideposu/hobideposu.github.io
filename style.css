@@ -174,3 +174,5 @@ body.cal-open{overflow:hidden}
 .order-steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px}
 .order-steps li::marker{color:var(--pink);font-weight:800}
 .order-steps strong{color:var(--brown)}
+.order-card h3.order-title{display:flex;align-items:center;gap:12px;font-family:'Fraunces',serif;font-size:clamp(24px,3vw,30px);font-weight:700;line-height:1.15;color:var(--brown);padding-bottom:14px;border-bottom:2px solid var(--pink-soft)}
+.order-num{flex:none;width:40px;height:40px;border-radius:50%;background:var(--pink);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-family:'Nunito',sans-serif;font-size:18px;font-weight:800}
