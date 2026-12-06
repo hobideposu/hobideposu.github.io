@@ -281,7 +281,7 @@
   function renderNew(products) {
     var list = products.filter(function (p) { return yes(p.yeni) && !no(p.stok); }).slice(0, 4);
     var box = $("newProducts"); box.textContent = "";
-    $("yeniler").hidden = !list.length;
+    $("yeniler").hidden = !cfg.YENI_GELENLER || !list.length;
     list.forEach(function (p) { box.appendChild(makeCard(p)); });
   }
   function money(v) {
