@@ -211,7 +211,7 @@
   }
   function priceText(v) {
     v = String(v || "").trim();
-    if (!v) return "Fiyat için sor";
+    if (!v) return "";
     return /^[\d.,\s]+$/.test(v) ? v + " ₺" : v;
   }
   var YARN = '<svg class="ph" viewBox="0 0 64 64" aria-hidden="true"><circle cx="30" cy="34" r="20"/><path d="M14 24c10 2 22 10 28 24M12 36c10-2 22 2 30 10M22 15c6 6 12 18 12 34M40 18c-6 4-12 14-14 34"/><path d="M48 46c6 2 8 6 6 10"/></svg>';
@@ -263,9 +263,10 @@
       body.appendChild(el("h3", null, p.ad || ""));
       if (p.aciklama) body.appendChild(el("p", null, p.aciklama));
       var foot = el("div", "card-foot");
-      foot.appendChild(el("span", "price", priceText(p.fiyat)));
-      var ask = el("a", "ask", out ? "Gelince haber ver →" : "Sor →");
-      var msg = "Merhaba! " + (p.ad || "") + (out ? " tekrar gelince haber verir misiniz?" : " hakkında bilgi almak istiyorum.");
+      var pt = priceText(p.fiyat);
+      if (pt) foot.appendChild(el("span", "price", pt));
+      var ask = el("a", "ask" + (out ? "" : " order-btn"), out ? "Gelince haber ver →" : "Sipariş ver");
+      var msg = "Merhaba! " + (p.ad || "") + (out ? " tekrar gelince haber verir misiniz?" : " sipariş etmek istiyorum.");
       ask.href = state.wa ? waLink(state.wa, msg) : (state.ig ? "https://ig.me/m/" + state.ig : "https://instagram.com/");
       ask.target = "_blank"; ask.rel = "noopener";
       foot.appendChild(ask);
