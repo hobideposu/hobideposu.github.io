@@ -161,3 +161,16 @@ body.cal-open{overflow:hidden}
 /* Sipariş ver düğmesi */
 .order-btn{background:var(--pink);color:#fff;padding:0 20px;border-radius:999px;margin-left:auto}
 .order-btn:hover,.order-btn:focus-visible{background:var(--pink-dark)}
+
+/* Sipariş seçenekleri */
+.order-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px;align-items:stretch}
+.order-card{background:#fff;border-radius:var(--radius);padding:clamp(22px,3vw,32px);display:flex;flex-direction:column;gap:14px}
+.order-card h3{font-size:24px;margin:0}
+.order-card p{margin:0}
+.order-card .btn{align-self:flex-start;margin-top:auto}
+.order-card .btn-row{margin-top:auto}
+.order-card .btn-row .btn{margin-top:0}
+.order-tag{align-self:flex-start;background:var(--pink-soft);color:var(--pink-dark);font-weight:800;font-size:13px;padding:4px 12px;border-radius:999px}
+.order-steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px}
+.order-steps li::marker{color:var(--pink);font-weight:800}
+.order-steps strong{color:var(--brown)}
