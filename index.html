@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 
@@ -26,21 +26,25 @@
 <header class="site-header">
   <div class="wrap header-inner">
     <a href="#" class="brand" data-home><img src="logo.png" alt="" width="52" height="52"><span>Hobi Deposu</span></a>
-    <nav class="nav" aria-label="Ana menü">
-      <a href="#" data-home data-nav="home">Ana Sayfa</a>
-      <a href="#takvim" data-open-cal>Yayın Takvimi</a>
-      <a href="#siparis" data-nav="siparis">Nasıl Sipariş?</a>
-      <a href="#hakkimizda" data-nav="hakkimizda">Hakkımızda</a>
-      <a href="#sss" data-nav="sss">Sorularınız</a>
-    </nav>
+    <label class="search top-search"><span class="sr-only">Ürün ara</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="search" type="search" placeholder="Ürün ara…">
+    </label>
   </div>
-  <nav class="cat-bar" aria-label="Ürün kategorileri">
-    <div class="wrap cat-inner" id="catLinks"></div>
+  <nav class="menu-bar" aria-label="Ana menü">
+    <div class="wrap menu-inner">
+      <a href="#" class="menu-link" data-home data-nav="home">Ana Sayfa</a>
+      <span id="catLinks" class="cat-menu"></span>
+      <a href="#takvim" class="menu-link" data-open-cal>Yayın Takvimi</a>
+      <a href="#siparis" class="menu-link" data-nav="siparis">Nasıl Sipariş?</a>
+      <a href="#hakkimizda" class="menu-link" data-nav="hakkimizda">Hakkımızda</a>
+      <a href="#sss" class="menu-link" data-nav="sss">Sorularınız</a>
+    </div>
   </nav>
 </header>
 
 <main id="top">
-  <section class="hero wrap" data-view="home">
+  <section class="hero wrap" data-view="hakkimizda">
     <div class="hero-text">
       <span class="pill"><span class="dot"></span>Instagram'da canlı yayınla satış</span>
       <h1>İp ve hobi malzemelerinin <em>deposu</em></h1>
@@ -60,11 +64,7 @@
   </section>
 
   <section id="kategoriler" class="wrap section home-cats" data-view="home">
-    <div class="section-head">
-      <h2>Kategoriler</h2>
-      <p>Aradığın malzemenin kategorisine tıkla, o ürünleri gör.</p>
-    </div>
-    <div id="catCards" class="cat-cards"></div>
+    <div id="catCards" class="cat-tiles"></div>
   </section>
 
   <dialog id="takvim" class="cal-modal" aria-labelledby="takvimBaslik">
@@ -85,13 +85,7 @@
       <h2 id="urunBaslik">Tüm ürünler</h2>
       <p>Beğendiğin ürünü yayında sor ya da hemen WhatsApp'tan mesaj at.</p>
     </div>
-    <div class="toolbar">
-      <div id="filters" class="filters" role="tablist" aria-label="Kategoriler"></div>
-      <label class="search"><span class="sr-only">Ürün ara</span>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input id="search" type="search" placeholder="Ürün ara…">
-      </label>
-    </div>
+    <div id="filters" class="filters" hidden></div>
     <div id="products" class="product-grid"><p class="muted">Yükleniyor…</p></div>
   </section>
 
@@ -124,7 +118,7 @@
     </div>
   </section>
 
-  <section id="galeri" class="wrap section" data-view="home" hidden>
+  <section id="galeri" class="wrap section" data-view="hakkimizda" hidden>
     <div class="section-head">
       <h2>Sizin elinizden</h2>
       <p>Hobi Deposu malzemeleriyle yapılan işler. Sen de paylaş, burada yer al!</p>
@@ -172,8 +166,8 @@
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c.3 2 2.5 4.2 4.5 4.5l1-1.2 2 1-.4 1.4c-3.6.6-7.4-3.2-6.8-6.8L10.7 8l1 2z"/></svg>
 </a>
 
-<script src="config.js?v=8"></script>
-<script src="ornek-veri.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<script src="config.js?v=9"></script>
+<script src="ornek-veri.js?v=9"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>
