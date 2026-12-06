@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
 
@@ -35,7 +35,6 @@
     <div class="wrap menu-inner">
       <a href="#" class="menu-link" data-home data-nav="home">Ana Sayfa</a>
       <span id="catLinks" class="cat-menu"></span>
-      <a href="#toptan" class="menu-link menu-trade" data-nav="toptan">Toptan Satış</a>
       <a href="#takvim" class="menu-link" data-open-cal>Yayın Takvimi</a>
       <a href="#siparis" class="menu-link" data-nav="siparis">Nasıl Sipariş?</a>
       <a href="#hakkimizda" class="menu-link" data-nav="hakkimizda">Hakkımızda</a>
@@ -49,7 +48,7 @@
     <div class="hero-text">
       <div class="pill-row">
         <span class="pill"><span class="dot"></span>Instagram'da canlı yayınla satış</span>
-        <a href="#toptan" class="pill pill-trade">Toptan ve Perakende Satış →</a>
+        <span class="pill pill-trade">Toptan ve Perakende Satış</span>
       </div>
       <h1>İp ve hobi malzemelerinin <em>deposu</em></h1>
       <p class="lead">Rengârenk ipleri, zincirleri, kancaları ve hobi malzemelerini canlı yayında tanıtıyor, sorularını anında yanıtlıyoruz. Yayına katıl, beğendiğini kap, kapına gelsin.</p>
@@ -112,35 +111,6 @@
     </div>
     <div id="filters" class="filters" hidden></div>
     <div id="products" class="product-grid"><p class="muted">Yükleniyor…</p></div>
-  </section>
-
-  <section id="toptan" class="band-cream" data-view="toptan">
-    <div class="wrap section trade-layout">
-      <div class="trade-intro">
-        <span class="pill pill-trade">Dükkânlar için</span>
-        <h2>Toptan satış başvurusu</h2>
-        <p>Dükkânın için toptan malzeme almak istiyorsan bilgilerini bırak. Başvurunu inceleyip en kısa sürede telefonla sana dönüş yapalım.</p>
-        <ul class="trade-points">
-          <li>Toptana özel fiyatlar</li>
-          <li>İp, çanta ve hobi malzemelerinde geniş çeşit</li>
-          <li>Hızlı ve özenli kargo</li>
-        </ul>
-      </div>
-      <form id="tradeForm" class="trade-form" novalidate>
-        <div class="field"><label for="tfVergi">Vergi numarası</label><input id="tfVergi" name="vergi" inputmode="numeric" autocomplete="off" required maxlength="11" placeholder="10 haneli vergi no (veya 11 haneli TC kimlik no)"></div>
-        <div class="field"><label for="tfAd">Ad soyad</label><input id="tfAd" name="adsoyad" autocomplete="name" required></div>
-        <div class="field"><label for="tfDukkan">Dükkânın adı</label><input id="tfDukkan" name="dukkan" autocomplete="organization" required></div>
-        <div class="field"><label for="tfAdres">Dükkânın adresi</label><textarea id="tfAdres" name="adres" rows="3" autocomplete="street-address" required></textarea></div>
-        <div class="field"><label for="tfTel">Telefon numarası</label><input id="tfTel" name="telefon" type="tel" inputmode="tel" autocomplete="tel" required placeholder="05xx xxx xx xx"></div>
-        <label class="consent"><input type="checkbox" id="tfKvkk" required><span>Bilgilerimin, toptan satış başvurumla ilgili benimle iletişime geçilmesi amacıyla Hobi Deposu tarafından işlenmesini kabul ediyorum.</span></label>
-        <p id="tfError" class="form-error" role="alert" hidden></p>
-        <button type="submit" class="btn btn-primary" id="tfSubmit">Başvuruyu gönder</button>
-        <div id="tfDone" class="form-done" hidden>
-          <strong>Teşekkürler, başvurun bize ulaştı!</strong>
-          <span>En kısa sürede seni arayacağız.</span>
-        </div>
-      </form>
-    </div>
   </section>
 
   <section id="siparis" class="band-pink" data-view="siparis">
@@ -220,8 +190,8 @@
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c.3 2 2.5 4.2 4.5 4.5l1-1.2 2 1-.4 1.4c-3.6.6-7.4-3.2-6.8-6.8L10.7 8l1 2z"/></svg>
 </a>
 
-<script src="config.js?v=14"></script>
-<script src="ornek-veri.js?v=14"></script>
-<script src="app.js?v=14"></script>
+<script src="config.js?v=15"></script>
+<script src="ornek-veri.js?v=15"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>
