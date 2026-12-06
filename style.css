@@ -157,3 +157,7 @@ img{max-width:100%;display:block}
 .cal-link{border:0;background:none;padding:4px 0;font:inherit;font-weight:700;color:var(--pink);cursor:pointer}
 .cal-link:hover{text-decoration:underline}
 body.cal-open{overflow:hidden}
+
+/* Sipariş ver düğmesi */
+.order-btn{background:var(--pink);color:#fff;padding:0 20px;border-radius:999px;margin-left:auto}
+.order-btn:hover,.order-btn:focus-visible{background:var(--pink-dark)}
