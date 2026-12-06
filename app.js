@@ -183,7 +183,7 @@
     var list = slots(rows);
     if (!list.length) {
       box.appendChild(el("p", "muted-light", "Yayın saatleri yakında burada! Instagram'dan takipte kal."));
-      $("nextLive").hidden = true; $("homeLive").hidden = true; return;
+      $("nextLive").hidden = true; return;
     }
     list.forEach(function (s, i) {
       var c = el("div", "slot" + (i === 0 ? " is-next" : ""));
@@ -196,9 +196,7 @@
     var next = list[0];
     $("nextLive").hidden = false;
     $("nextWhen").textContent = dayLabel(next) + " " + next.time;
-    $("homeLive").hidden = false;
-    $("homeLiveWhen").textContent = dayLabel(next) + " " + next.time + (next.topic ? " · " + next.topic : "");
-    var tick = function () { var t = countdown(next.when); $("nextCountdown").textContent = t; $("homeLiveCount").textContent = t; };
+    var tick = function () { $("nextCountdown").textContent = countdown(next.when); };
     tick(); clearInterval(state.timer); state.timer = setInterval(tick, 30000);
   }
 

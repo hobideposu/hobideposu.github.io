@@ -254,3 +254,4 @@ body.cal-open{overflow:hidden}
 .home-new{display:flex;flex-direction:column;gap:26px}
 .home-new[hidden]{display:none}
 @media (max-width:640px){.ship-banner{flex-direction:column;text-align:center}.home-live .cal-link{margin-left:0}}
+.hero{padding-bottom:24px}
