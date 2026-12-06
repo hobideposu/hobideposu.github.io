@@ -227,3 +227,30 @@ body.cal-open{overflow:hidden}
 .menu-link.cat-link:hover{background:var(--brown-2);color:#fff}
 .menu-link.cat-link[aria-current="page"]{background:var(--brown-2);border-bottom-color:var(--pink-light);color:#fff}
 @media (max-width:640px){.menu-link.cat-link{min-height:46px;padding:0 14px}}
+
+/* Ana sayfa: kargo bandı, sonraki yayın, yeni gelenler */
+.home-cats{gap:26px}
+.home-title{font-size:clamp(26px,3vw,34px);margin:8px 0 -6px}
+.ship-banner{display:flex;align-items:center;gap:clamp(16px,3vw,32px);background:linear-gradient(100deg,var(--pink) 0%,#C9566B 60%,var(--pink-light) 140%);color:#fff;border-radius:var(--radius);padding:clamp(18px,3vw,28px) clamp(20px,4vw,40px);box-shadow:0 10px 30px rgba(184,63,85,.25)}
+.ship-banner[hidden]{display:none}
+.ship-truck{flex:none;width:clamp(96px,14vw,150px);height:auto;overflow:visible}
+.ship-truck .box{fill:#fff}
+.ship-truck .heart{fill:var(--pink)}
+.ship-truck .cab{fill:var(--brown)}
+.ship-truck .win{fill:#F1D9CC}
+.ship-truck .wheel{fill:var(--brown);stroke:#fff;stroke-width:2.5}
+.ship-truck .hub{fill:#fff}
+.ship-truck .road{stroke:rgba(255,255,255,.55);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:10 8}
+.ship-truck .speed{stroke:#fff;stroke-width:3;stroke-linecap:round}
+.ship-text{display:flex;flex-direction:column;gap:4px}
+.ship-text strong{font-family:'Fraunces',serif;font-size:clamp(24px,3.4vw,38px);line-height:1.1}
+.ship-text>span{font-size:clamp(15px,1.6vw,18px);color:#FFF0F2;font-weight:600}
+.home-live{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 20px}
+.home-live[hidden]{display:none}
+.home-live .dot{width:10px;height:10px;border-radius:50%;background:var(--pink);animation:pulse 1.4s infinite}
+.home-live-label{font-weight:800;color:var(--muted);font-size:14px;text-transform:uppercase;letter-spacing:.04em}
+.home-live strong{color:var(--brown);font-size:18px}
+.home-live .cal-link{margin-left:auto}
+.home-new{display:flex;flex-direction:column;gap:26px}
+.home-new[hidden]{display:none}
+@media (max-width:640px){.ship-banner{flex-direction:column;text-align:center}.home-live .cal-link{margin-left:0}}

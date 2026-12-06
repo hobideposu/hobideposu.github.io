@@ -183,7 +183,7 @@
     var list = slots(rows);
     if (!list.length) {
       box.appendChild(el("p", "muted-light", "Yayın saatleri yakında burada! Instagram'dan takipte kal."));
-      $("nextLive").hidden = true; return;
+      $("nextLive").hidden = true; $("homeLive").hidden = true; return;
     }
     list.forEach(function (s, i) {
       var c = el("div", "slot" + (i === 0 ? " is-next" : ""));
@@ -196,7 +196,9 @@
     var next = list[0];
     $("nextLive").hidden = false;
     $("nextWhen").textContent = dayLabel(next) + " " + next.time;
-    var tick = function () { $("nextCountdown").textContent = countdown(next.when); };
+    $("homeLive").hidden = false;
+    $("homeLiveWhen").textContent = dayLabel(next) + " " + next.time + (next.topic ? " · " + next.topic : "");
+    var tick = function () { var t = countdown(next.when); $("nextCountdown").textContent = t; $("homeLiveCount").textContent = t; };
     tick(); clearInterval(state.timer); state.timer = setInterval(tick, 30000);
   }
 
@@ -241,7 +243,10 @@
       box.appendChild(el("p", "empty", products.length ? "Aradığın ürünü bulamadık. Bize yaz, hemen yardımcı olalım!" : "Ürünler yakında burada!"));
       return;
     }
-    list.forEach(function (p) {
+    list.forEach(function (p) { box.appendChild(makeCard(p)); });
+  }
+  function makeCard(p) {
+    {
       var out = no(p.stok);
       var card = el("article", "card" + (out ? " is-out" : ""));
       var img = el("div", "card-img");
@@ -272,8 +277,26 @@
       foot.appendChild(ask);
       body.appendChild(foot);
       card.appendChild(body);
-      box.appendChild(card);
-    });
+      return card;
+    }
+  }
+  function renderNew(products) {
+    var list = products.filter(function (p) { return yes(p.yeni) && !no(p.stok); }).slice(0, 4);
+    var box = $("newProducts"); box.textContent = "";
+    $("yeniler").hidden = !list.length;
+    list.forEach(function (p) { box.appendChild(makeCard(p)); });
+  }
+  function money(v) {
+    var n = String(v || "").replace(/[^\d]/g, "");
+    return n ? Number(n).toLocaleString("tr-TR") + " TL" : "";
+  }
+  function applyShipping(s) {
+    var raw = s.kargo_bedava_limit;
+    var off = raw != null && no(raw);
+    var amount = money(raw) || "1.500 TL";
+    $("shipBanner").hidden = off;
+    $("shipAmount").textContent = amount;
+    $("shipAmount2").textContent = amount;
   }
 
   /* ---------- galeri & sss ---------- */
@@ -304,12 +327,14 @@
   function render(d) {
     state.data = d;
     applySettings(settings(d));
+    applyShipping(settings(d));
     renderSchedule(d.Yayinlar || []);
     renderFilters(d.Urunler || []);
     renderProducts(d.Urunler || []);
     renderGallery(d.Galeri || []);
     renderFaq(d.SSS || []);
     renderCats(d.Urunler || []);
+    renderNew(d.Urunler || []);
     route(false);
   }
 
