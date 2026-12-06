@@ -371,7 +371,7 @@
     });
     cards.appendChild(tile("#urunler", "Tüm Ürünler", products.length + " ürün", "", "all"));
   }
-  var VIEWS = ["siparis", "sss", "hakkimizda", "toptan"];
+  var VIEWS = ["siparis", "sss", "hakkimizda"];
   function route(scroll) {
     var h = decodeURIComponent(location.hash.replace(/^#/, ""));
     var view = "home", cat = null;
@@ -430,56 +430,6 @@
   cal.querySelector(".cal-close").addEventListener("click", closeCal);
   cal.addEventListener("click", function (e) { if (e.target === cal) closeCal(); });
   if (location.hash === "#takvim") openCal();
-
-  /* ---------- toptan satış formu ---------- */
-  (function () {
-    var form = $("tradeForm"); if (!form) return;
-    var err = $("tfError"), btn = $("tfSubmit");
-    function digits(v) { return String(v || "").replace(/\D/g, ""); }
-    function fail(msg, field) {
-      err.textContent = msg; err.hidden = false;
-      if (field) { field.setAttribute("aria-invalid", "true"); field.focus(); }
-    }
-    form.addEventListener("input", function (e) { e.target.removeAttribute("aria-invalid"); err.hidden = true; });
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      err.hidden = true;
-      var v = {
-        vergi: digits(form.vergi.value),
-        adsoyad: form.adsoyad.value.trim(),
-        dukkan: form.dukkan.value.trim(),
-        adres: form.adres.value.trim(),
-        telefon: form.telefon.value.trim()
-      };
-      if (v.vergi.length !== 10 && v.vergi.length !== 11) return fail("Vergi numarası 10 haneli (TC kimlik no ise 11 haneli) olmalı.", form.vergi);
-      if (v.adsoyad.length < 3) return fail("Lütfen adını ve soyadını yaz.", form.adsoyad);
-      if (v.dukkan.length < 2) return fail("Lütfen dükkânının adını yaz.", form.dukkan);
-      if (v.adres.length < 8) return fail("Lütfen dükkânının adresini yaz.", form.adres);
-      if (digits(v.telefon).length < 10) return fail("Lütfen geçerli bir telefon numarası yaz.", form.telefon);
-      if (!$("tfKvkk").checked) return fail("Devam etmek için onay kutusunu işaretle.", $("tfKvkk"));
-      var gf = cfg.TOPTAN_FORM || {};
-      if (gf.url && gf.fields && gf.fields.vergi) {
-        var body = new URLSearchParams();
-        Object.keys(v).forEach(function (k) { if (gf.fields[k]) body.append(gf.fields[k], v[k]); });
-        btn.disabled = true; btn.textContent = "Gönderiliyor…";
-        fetch(gf.url, { method: "POST", mode: "no-cors", body: body }).then(function () {
-          form.querySelectorAll(".field, .consent, #tfSubmit").forEach(function (n) { n.hidden = true; n.style.display = "none"; });
-          $("tfDone").hidden = false;
-        }).catch(function () {
-          btn.disabled = false; btn.textContent = "Başvuruyu gönder";
-          fail("Gönderilemedi, internet bağlantını kontrol edip tekrar dene ya da bize WhatsApp'tan yaz.");
-        });
-      } else if (state.wa) {
-        var msg = "Merhaba, toptan satış başvurusu:\n" +
-          "Vergi no: " + v.vergi + "\nAd soyad: " + v.adsoyad + "\nDükkân: " + v.dukkan +
-          "\nAdres: " + v.adres + "\nTelefon: " + v.telefon;
-        window.open(waLink(state.wa, msg), "_blank", "noopener");
-        $("tfDone").hidden = false;
-      } else {
-        fail("Şu an başvuru alınamıyor, lütfen bize Instagram'dan yaz.");
-      }
-    });
-  })();
 
   route(false);
   $("year").textContent = new Date().getFullYear();
