@@ -197,3 +197,29 @@ body.cal-open{overflow:hidden}
 .cat-card .cat-count{color:var(--muted);font-weight:700}
 .cat-card .cat-go{margin-top:auto;padding-top:10px;color:var(--pink);font-weight:800}
 .cat-card.all{background:var(--brown);color:var(--cream)}.cat-card.all .cat-count{color:#F1D9CC}.cat-card.all .cat-go{color:var(--pink-light)}
+
+/* Üst menü çubuğu */
+.cat-bar{display:none}
+.header-inner{justify-content:space-between}
+.top-search{flex:0 1 420px}
+.menu-bar{background:var(--brown)}
+.menu-inner{display:flex;align-items:stretch;overflow-x:auto;scrollbar-width:none}
+.menu-inner::-webkit-scrollbar{display:none}
+.cat-menu{display:contents}
+.menu-link{flex:none;display:flex;align-items:center;min-height:50px;padding:0 18px;color:var(--cream);font-weight:800;text-decoration:none;white-space:nowrap;border-bottom:3px solid transparent}
+.menu-link:hover{background:var(--brown-2);color:#fff}
+.menu-link[aria-current="page"]{background:var(--brown-2);border-bottom-color:var(--pink-light);color:#fff}
+/* Ana sayfa kategori kutuları */
+.home-cats{padding-top:40px}
+.cat-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:22px}
+.cat-tile{position:relative;aspect-ratio:1;border-radius:18px;overflow:hidden;display:flex;align-items:center;justify-content:center;text-decoration:none;background:var(--sand);box-shadow:0 8px 24px rgba(74,30,12,.10);transition:transform .2s}
+.cat-tile:hover{transform:translateY(-4px)}
+.cat-tile:nth-child(3n+2){background:var(--pink-soft)}
+.cat-tile:nth-child(3n){background:#F3E6DA}
+.cat-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cat-tile .ph{position:absolute;width:62%;height:62%;top:12%;fill:none;stroke:var(--pink);stroke-width:2;opacity:.55}
+.cat-tile .tile-label{position:relative;margin-top:38%;background:rgba(58,26,12,.78);color:#fff;padding:12px 22px;border-radius:12px;text-align:center;max-width:85%;display:flex;flex-direction:column;gap:2px}
+.cat-tile .tile-label strong{font-family:'Fraunces',serif;font-size:24px;line-height:1.15}
+.cat-tile .tile-label span{font-size:14px;color:#F1D9CC;font-weight:700}
+.cat-tile.all{background:var(--brown)}.cat-tile.all .ph{stroke:var(--pink-light)}
+@media (max-width:640px){.top-search{flex:1 1 100%}.menu-link{min-height:46px;padding:0 14px;font-size:15px}.cat-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cat-tile .tile-label{padding:8px 12px}.cat-tile .tile-label strong{font-size:17px}}

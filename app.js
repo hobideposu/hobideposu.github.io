@@ -324,26 +324,29 @@
     });
     return list;
   }
+  function tile(href, name, sub, photo, extra) {
+    var a = el("a", "cat-tile" + (extra ? " " + extra : "")); a.href = href;
+    var src = photoUrl(photo);
+    if (src) { var im = el("img"); im.src = src; im.alt = ""; im.loading = "lazy"; im.referrerPolicy = "no-referrer"; a.appendChild(im); }
+    else a.insertAdjacentHTML("afterbegin", YARN);
+    var lab = el("span", "tile-label");
+    lab.appendChild(el("strong", null, name));
+    lab.appendChild(el("span", null, sub));
+    a.appendChild(lab);
+    return a;
+  }
   function renderCats(products) {
     var cats = categories(products);
     var bar = $("catLinks"); bar.textContent = "";
-    var all = el("a", "cat-link", "Tüm Ürünler"); all.href = "#urunler"; all.dataset.cat = "";
-    bar.appendChild(all);
     var cards = $("catCards"); cards.textContent = "";
     cats.forEach(function (c) {
-      var a = el("a", "cat-link", c.name); a.href = "#kategori-" + slug(c.name); a.dataset.cat = c.name;
+      var href = "#kategori-" + slug(c.name);
+      var a = el("a", "menu-link cat-link", c.name); a.href = href; a.dataset.cat = c.name;
       bar.appendChild(a);
-      var card = el("a", "cat-card"); card.href = a.href;
-      card.appendChild(el("h3", null, c.name));
-      card.appendChild(el("span", "cat-count", c.count + " ürün"));
-      card.appendChild(el("span", "cat-go", "Ürünleri gör →"));
-      cards.appendChild(card);
+      var withPhoto = products.filter(function (p) { return p.kategori === c.name && photoUrl(p.foto); })[0];
+      cards.appendChild(tile(href, c.name, c.count + " ürün", withPhoto && withPhoto.foto));
     });
-    var allCard = el("a", "cat-card all"); allCard.href = "#urunler";
-    allCard.appendChild(el("h3", null, "Tüm Ürünler"));
-    allCard.appendChild(el("span", "cat-count", products.length + " ürün"));
-    allCard.appendChild(el("span", "cat-go", "Hepsini gör →"));
-    cards.appendChild(allCard);
+    cards.appendChild(tile("#urunler", "Tüm Ürünler", products.length + " ürün", "", "all"));
   }
   var VIEWS = ["siparis", "sss", "hakkimizda"];
   function route(scroll) {
@@ -409,6 +412,7 @@
   $("year").textContent = new Date().getFullYear();
   $("search").addEventListener("input", function (e) {
     state.query = e.target.value;
+    if (state.query && $("urunler").classList.contains("view-off")) { location.hash = "urunler"; return; }
     if (state.data) renderProducts(state.data.Urunler || []);
   });
 
