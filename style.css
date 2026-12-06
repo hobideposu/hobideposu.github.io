@@ -261,3 +261,11 @@ body.cal-open{overflow:hidden}
 .brand-tag{font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;color:#fff;background:var(--pink);padding:3px 10px;border-radius:999px;margin-top:4px;align-self:flex-start;letter-spacing:.02em}
 .pill-row{display:flex;flex-wrap:wrap;gap:10px}
 .pill-trade{background:var(--brown)!important;color:#fff!important;border-color:var(--brown)!important}
+
+/* Kargo bedava şeridi (en üstte) */
+.ship-strip{display:flex;align-items:center;justify-content:center;gap:12px;background:linear-gradient(90deg,var(--pink-dark),var(--pink) 50%,var(--pink-dark));color:#fff;padding:8px 16px;text-align:center;font-size:16px}
+.ship-strip[hidden]{display:none}
+.ship-strip .ship-truck{width:54px;flex:none}
+.ship-strip strong{font-family:'Fraunces',serif;font-size:19px;letter-spacing:.01em}
+.ship-strip .ship-sub{color:#FFE3E8;font-weight:600}
+@media (max-width:640px){.ship-strip .ship-sub{display:none}.ship-strip strong{font-size:16px}.ship-strip .ship-truck{width:42px}}
