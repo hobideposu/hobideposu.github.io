@@ -223,3 +223,7 @@ body.cal-open{overflow:hidden}
 .cat-tile .tile-label span{font-size:14px;color:#F1D9CC;font-weight:700}
 .cat-tile.all{background:var(--brown)}.cat-tile.all .ph{stroke:var(--pink-light)}
 @media (max-width:640px){.top-search{flex:1 1 100%}.menu-link{min-height:46px;padding:0 14px;font-size:15px}.cat-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cat-tile .tile-label{padding:8px 12px}.cat-tile .tile-label strong{font-size:17px}}
+.menu-link.cat-link{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--cream);min-height:50px;padding:0 18px}
+.menu-link.cat-link:hover{background:var(--brown-2);color:#fff}
+.menu-link.cat-link[aria-current="page"]{background:var(--brown-2);border-bottom-color:var(--pink-light);color:#fff}
+@media (max-width:640px){.menu-link.cat-link{min-height:46px;padding:0 14px}}
