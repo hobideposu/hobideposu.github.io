@@ -9,3 +9,8 @@
 .cat-tile .tile-label span{color:#7A5A4E}
 .cat-tile.all{background:#F7CDD5}
 .cat-tile.all .ph{stroke:#8E2E41}
+
+/* Tüm sayfalar ana sayfayla aynı arka planda */
+.band-pink,.band-cream{background:var(--cream)}
+.order-card,.faq details{border:1px solid var(--line)}
+.faq summary{list-style-position:inside}
