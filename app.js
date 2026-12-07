@@ -335,7 +335,12 @@
     "akrilik sap": "foto/akrilik-sap.jpg",
     "d demir sap": "foto/d-demir-sap.jpg",
     "yuvarlak demir sap": "foto/yuvarlak-demir-sap.jpg",
-    "yuvarlak sap": "foto/yuvarlak-demir-sap.jpg"
+    "yuvarlak sap": "foto/yuvarlak-demir-sap.jpg",
+    "cuzdan burs": "foto/cuzdan-burs.jpg",
+    "gizli burs": "foto/gizli-burs.jpg",
+    "canta burs": "foto/canta-burs.jpg",
+    "canta sapi": "foto/canta-sapi.jpg",
+    "canta kilidi": "foto/canta-kilidi.jpg"
   };
   function sade(t) {
     return String(t || "").toLocaleLowerCase("tr").replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ı/g, "i")
