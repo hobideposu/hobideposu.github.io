@@ -340,7 +340,13 @@
     "gizli burs": "foto/gizli-burs.jpg",
     "canta burs": "foto/canta-burs.jpg",
     "canta sapi": "foto/canta-sapi.jpg",
-    "canta kilidi": "foto/canta-kilidi.jpg"
+    "canta kilidi": "foto/canta-kilidi.jpg",
+    "canta charmi": "foto/canta-charmi.jpg",
+    "canta tabani": "foto/canta-tabani.jpg",
+    "deri kit": "foto/deri-kit.jpg",
+    "deri canta kiti": "foto/deri-kit.jpg",
+    "kanvas (buyuk)": "foto/kanvas-buyuk.jpg",
+    "buyuk kanvas": "foto/kanvas-buyuk.jpg"
   };
   function sade(t) {
     return String(t || "").toLocaleLowerCase("tr").replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ı/g, "i")
