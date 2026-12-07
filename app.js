@@ -243,6 +243,24 @@
     }
     list.forEach(function (p) { box.appendChild(makeCard(p)); });
   }
+  // Ürün fotoğrafına tıklayınca büyük göster
+  function openZoom(src, title) {
+    var box = document.getElementById("zoomBox");
+    if (!box) {
+      box = el("div", "zoom-box"); box.id = "zoomBox";
+      box.innerHTML = '<button class="zoom-close" aria-label="Kapat">×</button><figure><img alt=""><figcaption></figcaption></figure>';
+      box.onclick = function (e) { if (e.target.tagName !== "IMG") closeZoom(); };
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeZoom(); });
+      document.body.appendChild(box);
+    }
+    box.querySelector("img").src = src; box.querySelector("img").alt = title;
+    box.querySelector("figcaption").textContent = title;
+    box.classList.add("open"); document.body.style.overflow = "hidden";
+  }
+  function closeZoom() {
+    var box = document.getElementById("zoomBox");
+    if (box && box.classList.contains("open")) { box.classList.remove("open"); document.body.style.overflow = ""; }
+  }
   function makeCard(p) {
     {
       var out = no(p.stok);
@@ -253,6 +271,8 @@
         var im = el("img"); im.src = src; im.alt = p.ad || ""; im.loading = "lazy";
         im.referrerPolicy = "no-referrer";
         im.onerror = function () { im.remove(); img.insertAdjacentHTML("afterbegin", YARN); };
+        im.className = "zoomable"; im.title = "Büyütmek için dokun";
+        im.onclick = function () { openZoom(im.src, p.ad || ""); };
         img.appendChild(im);
       } else img.innerHTML = YARN;
       var badges = el("div", "badges");
