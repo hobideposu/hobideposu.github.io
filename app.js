@@ -357,9 +357,19 @@
     return String(t || "").toLocaleLowerCase("tr").replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ı/g, "i")
       .replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u").replace(/\s+/g, " ").trim();
   }
+  // DENEME FİYATLARI (internetteki ortalamalar). Tabloda "fiyat" yazılırsa tablodaki fiyat geçerli olur.
+  var HAZIR_FIYAT = {
+    "koton ip": "100", "3 no polyester makrome ip": "120", "kadife ip": "130", "ithal rafya": "400",
+    "yay kanca": "120", "yay halka": "120", "toka": "200", "tig seti": "4.450",
+    "canta zinciri": "250", "kanvas (orta)": "200", "kanvas (buyuk)": "300", "kelebek kanvas": "250",
+    "gizli burs": "340", "cuzdan burs": "340", "canta burs": "480", "canta sapi": "500",
+    "yuvarlak demir sap": "250", "d demir sap": "220", "akrilik sap": "400", "canta kilidi": "140",
+    "canta charmi": "600", "canta tabani": "370", "deri kit": "900"
+  };
   function hazirFoto(list) {
     (list || []).forEach(function (p) {
       if (!String(p.foto || "").trim() && HAZIR_FOTO[sade(p.ad)]) p.foto = HAZIR_FOTO[sade(p.ad)];
+      if (!String(p.fiyat || "").trim() && HAZIR_FIYAT[sade(p.ad)]) p.fiyat = HAZIR_FIYAT[sade(p.ad)];
     });
   }
   function render(d) {
