@@ -322,7 +322,24 @@
   }
 
   /* ---------- çalıştır ---------- */
+  // Tabloda "foto" boşsa, sitedeki foto/ klasöründen ürün adına göre fotoğraf kullanılır.
+  var HAZIR_FOTO = {
+    "yay kanca": "foto/yay-kanca.jpg",
+    "yay halka": "foto/yay-halka.jpg",
+    "canta zinciri": "foto/canta-zinciri.jpg",
+    "tig seti": "foto/tig-seti.jpg"
+  };
+  function sade(t) {
+    return String(t || "").toLocaleLowerCase("tr").replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ı/g, "i")
+      .replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u").replace(/\s+/g, " ").trim();
+  }
+  function hazirFoto(list) {
+    (list || []).forEach(function (p) {
+      if (!String(p.foto || "").trim() && HAZIR_FOTO[sade(p.ad)]) p.foto = HAZIR_FOTO[sade(p.ad)];
+    });
+  }
   function render(d) {
+    hazirFoto(d.Urunler);
     state.data = d;
     applySettings(settings(d));
     applyShipping(settings(d));
