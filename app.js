@@ -346,7 +346,12 @@
     "deri kit": "foto/deri-kit.jpg",
     "deri canta kiti": "foto/deri-kit.jpg",
     "kanvas (buyuk)": "foto/kanvas-buyuk.jpg",
-    "buyuk kanvas": "foto/kanvas-buyuk.jpg"
+    "buyuk kanvas": "foto/kanvas-buyuk.jpg",
+    "3 no polyester makrome ip": "foto/makrome-ip.jpg",
+    "polyester makrome": "foto/makrome-ip.jpg",
+    "koton ip": "foto/koton-ip.jpg",
+    "kadife ip": "foto/kadife-ip.jpg",
+    "ithal rafya": "foto/ithal-rafya.jpg"
   };
   function sade(t) {
     return String(t || "").toLocaleLowerCase("tr").replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ı/g, "i")
