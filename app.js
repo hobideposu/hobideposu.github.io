@@ -327,7 +327,15 @@
     "yay kanca": "foto/yay-kanca.jpg",
     "yay halka": "foto/yay-halka.jpg",
     "canta zinciri": "foto/canta-zinciri.jpg",
-    "tig seti": "foto/tig-seti.jpg"
+    "tig seti": "foto/tig-seti.jpg",
+    "toka": "foto/toka.jpg",
+    "kanvas (orta)": "foto/kanvas-orta.jpg",
+    "orta boy kanvas": "foto/kanvas-orta.jpg",
+    "kelebek kanvas": "foto/kelebek-kanvas.jpg",
+    "akrilik sap": "foto/akrilik-sap.jpg",
+    "d demir sap": "foto/d-demir-sap.jpg",
+    "yuvarlak demir sap": "foto/yuvarlak-demir-sap.jpg",
+    "yuvarlak sap": "foto/yuvarlak-demir-sap.jpg"
   };
   function sade(t) {
     return String(t || "").toLocaleLowerCase("tr").replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ı/g, "i")
