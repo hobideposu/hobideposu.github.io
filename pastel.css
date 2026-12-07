@@ -1,106 +1,11 @@
-/* ============================================================
-   PASTEL TEMA (Aralık 2026)
-   Eski kahverengi/koyu pembe görünüme dönmek için:
-   index.html içindeki  <link rel="stylesheet" href="pastel.css...">
-   satırını silmek yeterli.
-   Renkler logodan alındı: logo kahvesi #5B2314, logo pembesi #C9566B.
-   ============================================================ */
-:root{
-  --brown:#5B2314;        /* başlıklar (logo kahvesi) */
-  --brown-2:#F6D6DD;
-  --ink:#4A2C22;          /* yazı */
-  --muted:#7A5A4E;
-  --pink:#B4465C;         /* link/vurgu yazısı (okunaklı gül pembesi) */
-  --pink-dark:#8E2E41;
-  --pink-soft:#FCE8EC;    /* pudra pembesi açık */
-  --pink-light:#F5C3CD;   /* pudra pembesi */
-  --powder:#F7CDD5;       /* düğmeler */
-  --powder-2:#F1B4C1;     /* düğme üzerine gelince */
-  --mint:#DDF3E8; --mint-2:#BFE7D3; --mint-ink:#1E5E44;
-  --lilac:#EEE7FA; --lilac-2:#DCCFF2; --lilac-ink:#4E3577;
-  --cream:#FFFAF7;
-  --sand:#FDEFF1;
-  --line:#F1DDE1;
-}
-body{background:var(--cream)}
-
-/* Üst şeritler */
-.live-bar{background:var(--powder);color:var(--brown)}
-.live-bar .dot{background:var(--pink)}
-.live-link,.live-link:hover{color:var(--brown)}
-.notice{background:var(--lilac);color:var(--lilac-ink)}
-.ship-strip{background:linear-gradient(90deg,var(--mint-2),var(--mint) 50%,var(--mint-2));color:var(--mint-ink)}
-.ship-strip .ship-sub{color:#2F6F55}
-.ship-truck .box{fill:#fff}
-.ship-truck .win{fill:var(--mint)}
-.ship-truck .wheel{stroke:var(--mint)}
-.ship-truck .speed{stroke:var(--mint-ink)}
-.ship-truck .road{stroke:rgba(30,94,68,.35)}
-.ship-banner{background:linear-gradient(100deg,var(--powder) 0%,var(--pink-soft) 100%);color:var(--brown);box-shadow:0 10px 30px rgba(201,86,107,.15)}
-.ship-text>span{color:var(--muted)}
-
-/* Başlık ve menü */
-.site-header{background:rgba(255,250,247,.94)}
-.brand-tag{background:var(--mint);color:var(--mint-ink)}
-.menu-bar{background:var(--pink-soft);border-bottom:1px solid var(--line)}
-.menu-link,.menu-link.cat-link{color:var(--brown)}
-.menu-link:hover,.menu-link.cat-link:hover{background:var(--brown-2);color:var(--brown)}
-.menu-link[aria-current="page"],.menu-link.cat-link[aria-current="page"]{background:#fff;border-bottom-color:var(--pink);color:var(--brown)}
-
-/* Hero */
-.hero-circle{background:linear-gradient(140deg,var(--pink-soft),var(--lilac) 55%,var(--mint))}
-.pill{background:var(--pink-soft);color:var(--pink-dark)}
-.pill .dot{background:var(--pink)}
-.pill-trade{background:var(--lilac)!important;color:var(--lilac-ink)!important;border-color:var(--lilac)!important}
-
-/* Düğmeler: pudra pembesi, koyu yazı */
-.btn-primary,.order-btn{background:var(--powder);color:var(--brown)}
-.btn-primary:hover,.order-btn:hover,.order-btn:focus-visible{background:var(--powder-2);color:var(--brown)}
-.btn-outline{border-color:var(--pink-light);color:var(--brown)}
-.btn-outline:hover{background:var(--pink-soft);color:var(--brown)}
-.badge{background:var(--powder);color:var(--brown)}
-.badge.out{background:#E4E0E0;color:#4A4A4A}
-.num,.order-num{background:var(--powder);color:var(--brown)}
-.chip[aria-selected="true"],.cat-link[aria-current="page"]{background:var(--powder);border-color:var(--powder);color:var(--brown)}
-
-/* Kategori kutuları: pembe / nane / lila sırayla */
-.cat-tile,.cat-card{background:var(--pink-soft);box-shadow:0 8px 24px rgba(201,86,107,.10)}
-.cat-tile:nth-child(3n+2),.cat-card:nth-child(3n+2){background:var(--mint)}
-.cat-tile:nth-child(3n),.cat-card:nth-child(3n){background:var(--lilac)}
-.cat-tile .ph{stroke:var(--pink)}
-.cat-tile .tile-label{background:rgba(255,255,255,.9);color:var(--brown);box-shadow:0 4px 14px rgba(91,35,20,.08)}
-.cat-tile .tile-label span{color:var(--muted)}
-.cat-tile.all,.cat-card.all{background:var(--powder);color:var(--brown)}
-.cat-tile.all .ph{stroke:var(--pink-dark)}
-.cat-card.all .cat-count{color:var(--muted)}.cat-card.all .cat-go{color:var(--pink-dark)}
-
-/* Ürün kartları */
-.card-img{background:var(--pink-soft)}
-.card-img .ph{stroke:#E3A3B0}
-.card{box-shadow:0 6px 18px rgba(201,86,107,.06)}
-
-/* Bölümler */
-.band-pink{background:var(--pink-soft)}
-.band-cream{background:var(--mint)}
-.band-dark{background:var(--lilac);color:var(--ink)}
-.band-dark h2{color:var(--brown)}.band-dark .section-head p{color:var(--muted)}
-.slot{background:#fff;color:var(--ink)}
-.slot.is-next{border-color:var(--pink-light)}
-.slot-day{color:var(--pink)}
-.slot-time{color:var(--brown)}
-.slot-topic{color:var(--muted)}
-.slot-badge{background:var(--powder);color:var(--brown)}
-.order-card h3.order-title{border-bottom-color:var(--pink-soft)}
-
-/* Yayın takvimi penceresi */
-.cal-modal{background:var(--lilac);color:var(--ink);box-shadow:0 24px 60px rgba(78,53,119,.25)}
-.cal-modal::backdrop{background:rgba(78,53,119,.35)}
-.cal-modal h2{color:var(--brown)}.cal-modal .section-head p{color:var(--muted)}
-.cal-close{border-color:rgba(91,35,20,.25);color:var(--brown)}
-.cal-close:hover,.cal-close:focus-visible{background:rgba(255,255,255,.6)}
-
-/* Alt bilgi */
-.site-footer{background:var(--pink-soft);color:var(--muted);border-top:1px solid var(--line)}
-.site-footer a{color:var(--pink)}
-.love{color:var(--pink)}
-.muted-light{color:var(--muted)}
+/* Ana sayfa "Kategoriler" kutuları: pastel tonlar (Aralık 2026)
+   Eski hâline dönmek için index.html'deki pastel.css satırını silmek yeterli. */
+.cat-tile{background:#FCE8EC;box-shadow:0 8px 24px rgba(201,86,107,.10)}
+.cat-tile:nth-child(3n+2){background:#DDF3E8}
+.cat-tile:nth-child(3n){background:#EEE7FA}
+.cat-tile .ph{stroke:#B4465C}
+.cat-tile .tile-label{background:rgba(255,255,255,.9);color:#5B2314;box-shadow:0 4px 14px rgba(91,35,20,.08)}
+.cat-tile .tile-label strong{color:#5B2314}
+.cat-tile .tile-label span{color:#7A5A4E}
+.cat-tile.all{background:#F7CDD5}
+.cat-tile.all .ph{stroke:#8E2E41}
