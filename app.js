@@ -342,48 +342,7 @@
   }
 
   /* ---------- çalıştır ---------- */
-  // Tabloda "foto" boşsa, sitedeki foto/ klasöründen ürün adına göre fotoğraf kullanılır.
-  var HAZIR_FOTO = {
-    "yay kanca": "foto/yay-kanca.jpg",
-    "yay halka": "foto/yay-halka.jpg",
-    "canta zinciri": "foto/canta-zinciri.jpg",
-    "tig seti": "foto/tig-seti.jpg",
-    "toka": "foto/toka.jpg",
-    "kanvas (orta)": "foto/kanvas-orta.jpg",
-    "orta boy kanvas": "foto/kanvas-orta.jpg",
-    "kelebek kanvas": "foto/kelebek-kanvas.jpg",
-    "akrilik sap": "foto/akrilik-sap.jpg",
-    "d demir sap": "foto/d-demir-sap.jpg",
-    "yuvarlak demir sap": "foto/yuvarlak-demir-sap.jpg",
-    "yuvarlak sap": "foto/yuvarlak-demir-sap.jpg",
-    "cuzdan burs": "foto/cuzdan-burs.jpg",
-    "gizli burs": "foto/gizli-burs.jpg",
-    "canta burs": "foto/canta-burs.jpg",
-    "canta sapi": "foto/canta-sapi.jpg",
-    "canta kilidi": "foto/canta-kilidi.jpg",
-    "canta charmi": "foto/canta-charmi.jpg",
-    "canta tabani": "foto/canta-tabani.jpg",
-    "deri kit": "foto/deri-kit.jpg",
-    "deri canta kiti": "foto/deri-kit.jpg",
-    "kanvas (buyuk)": "foto/kanvas-buyuk.jpg",
-    "buyuk kanvas": "foto/kanvas-buyuk.jpg",
-    "3 no polyester makrome ip": "foto/makrome-ip.jpg",
-    "polyester makrome": "foto/makrome-ip.jpg",
-    "koton ip": "foto/koton-ip.jpg",
-    "kadife ip": "foto/kadife-ip.jpg",
-    "ithal rafya": "foto/ithal-rafya.jpg"
-  };
-  function sade(t) {
-    return String(t || "").toLocaleLowerCase("tr").replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ı/g, "i")
-      .replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u").replace(/\s+/g, " ").trim();
-  }
-  function hazirFoto(list) {
-    (list || []).forEach(function (p) {
-      if (!String(p.foto || "").trim() && HAZIR_FOTO[sade(p.ad)]) p.foto = HAZIR_FOTO[sade(p.ad)];
-    });
-  }
   function render(d) {
-    hazirFoto(d.Urunler);
     state.data = d;
     applySettings(settings(d));
     applyShipping(settings(d));
