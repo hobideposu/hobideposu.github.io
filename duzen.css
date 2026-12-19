@@ -80,3 +80,29 @@
 /* Hakkımızda: logo */
 .about-logo{width:clamp(160px,22vw,220px);aspect-ratio:1;border-radius:50%;background:var(--sand);display:flex;align-items:center;justify-content:center;margin-bottom:4px}
 .about-logo img{width:84%;height:84%}
+
+/* Menüde kategoriye tıklayınca açılan ürün paneli */
+.menu-bar{position:relative}
+.menu-link .chev{width:11px;height:8px;margin-left:7px;fill:none;stroke:currentColor;stroke-width:1.8;transition:transform .15s;opacity:.8}
+.menu-link[aria-expanded="true"]{background:var(--brown-2);color:#fff}
+.menu-link[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.cat-panel{position:absolute;left:0;right:0;top:100%;z-index:35;background:var(--cream);border-bottom:3px solid var(--pink-light);box-shadow:0 22px 40px rgba(74,30,12,.16);max-height:calc(100vh - 120px);overflow:auto}
+.cat-panel[hidden]{display:none}
+.cat-panel-inner{padding-top:20px;padding-bottom:24px;display:flex;flex-direction:column;gap:14px}
+.cat-panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px dashed var(--line)}
+.cat-panel-head strong{font-family:'Fraunces',serif;font-size:22px;color:var(--brown)}
+.cat-panel-all{flex:none;white-space:nowrap;font-weight:800;text-decoration:none}
+.cat-panel-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px 18px}
+.cat-panel-item{display:flex;align-items:center;gap:12px;padding:6px 8px;border:0;border-radius:14px;background:none;font:inherit;text-align:left;cursor:pointer;color:var(--brown)}
+.cat-panel-item:hover,.cat-panel-item:focus-visible{background:#fff;outline:0;box-shadow:0 4px 14px rgba(74,30,12,.08)}
+.cat-panel-item img{flex:none;width:52px;height:52px;border-radius:50%;object-fit:cover;background:#fff;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.cat-panel-txt{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.cat-panel-name{font-weight:700}
+.cat-panel-txt small{color:var(--pink);font-weight:700;font-size:12px}
+@media (max-width:640px){
+  .cat-panel-head strong{font-size:19px}
+  .cat-panel-grid{grid-template-columns:1fr 1fr;gap:6px}
+  .cat-panel-item{flex-direction:column;text-align:center;gap:6px;padding:8px 4px}
+  .cat-panel-item img{width:64px;height:64px}
+  .cat-panel-name{font-size:14px}
+}

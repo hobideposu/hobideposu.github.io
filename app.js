@@ -558,12 +558,64 @@
     cats.forEach(function (c) {
       var href = "#kategori-" + slug(c.name);
       var a = el("a", "menu-link cat-link", c.name); a.href = href; a.dataset.cat = c.name;
+      a.setAttribute("aria-haspopup", "true"); a.setAttribute("aria-expanded", "false");
+      a.insertAdjacentHTML("beforeend", '<svg class="chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg>');
+      a.addEventListener("click", function (e) { e.preventDefault(); if (canHover()) openPanel(a, c.name, href); else togglePanel(a, c.name, href); });
+      a.addEventListener("mouseenter", function () { if (canHover()) { clearTimeout(state.panelOff); openPanel(a, c.name, href); } });
+      a.addEventListener("mouseleave", function () { if (canHover()) state.panelOff = setTimeout(closePanel, 250); });
       bar.appendChild(a);
       var withPhoto = products.filter(function (p) { return p.kategori === c.name && photoUrl(p.foto); })[0];
       cards.appendChild(tile(href, c.name, c.count + " ürün", withPhoto && withPhoto.foto));
     });
     cards.appendChild(tile("#urunler", "Tüm Ürünler", products.length + " ürün", "", "all"));
   }
+  /* ---------- menüde açılan ürün paneli ---------- */
+  function canHover() { return window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches; }
+  var panel = $("catPanel");
+  function closePanel() {
+    if (panel.hidden) return;
+    panel.hidden = true; state.panelCat = null;
+    document.querySelectorAll(".cat-link").forEach(function (l) { l.setAttribute("aria-expanded", "false"); });
+  }
+  function openPanel(link, name, href) {
+    if (state.panelCat === name && !panel.hidden) return;
+    state.panelCat = name;
+    var items = ((state.data && state.data.Urunler) || []).filter(function (p) { return p.kategori === name; });
+    panel.textContent = "";
+    var inner = el("div", "wrap cat-panel-inner");
+    var head = el("div", "cat-panel-head");
+    head.appendChild(el("strong", null, name));
+    var all = el("a", "cat-panel-all", "Hepsini gör (" + items.length + ") →"); all.href = href;
+    all.onclick = function () { closePanel(); };
+    head.appendChild(all);
+    inner.appendChild(head);
+    var grid = el("div", "cat-panel-grid");
+    items.forEach(function (p) {
+      var b = el("button", "cat-panel-item"); b.type = "button";
+      var im = el("img"); im.src = photoUrl(p.foto); im.alt = ""; im.loading = "lazy"; im.referrerPolicy = "no-referrer";
+      var t = el("span", "cat-panel-txt");
+      t.appendChild(el("span", "cat-panel-name", p.ad || ""));
+      if (p.renkler && p.renkler.length > 1) t.appendChild(el("small", null, p.renkler.length + " renk"));
+      b.appendChild(im); b.appendChild(t);
+      b.onclick = function () { closePanel(); searchBox.value = p.ad || ""; showResults(p.ad || ""); };
+      grid.appendChild(b);
+    });
+    inner.appendChild(grid);
+    panel.appendChild(inner);
+    panel.hidden = false;
+    document.querySelectorAll(".cat-link").forEach(function (l) { l.setAttribute("aria-expanded", String(l === link)); });
+  }
+  function togglePanel(link, name, href) {
+    if (state.panelCat === name && !panel.hidden) closePanel(); else openPanel(link, name, href);
+  }
+  panel.addEventListener("mouseenter", function () { clearTimeout(state.panelOff); });
+  panel.addEventListener("mouseleave", function () { if (canHover()) state.panelOff = setTimeout(closePanel, 250); });
+  document.addEventListener("click", function (e) {
+    if (!panel.hidden && !panel.contains(e.target) && !(e.target.closest && e.target.closest(".cat-link"))) closePanel();
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closePanel(); });
+  window.addEventListener("hashchange", closePanel);
+
   var VIEWS = ["siparis", "sss", "hakkimizda"];
   function route(scroll) {
     var h = decodeURIComponent(location.hash.replace(/^#/, ""));
