@@ -379,11 +379,9 @@
     $("yeniler").hidden = !cfg.YENI_GELENLER || !list.length;
     list.forEach(function (p) { box.appendChild(makeCard(p)); });
   }
-  // Ana sayfa: büyük ürün vitrini + tüm ürünler
+  // Ana sayfa: büyük ürün vitrini
   function renderHome(products) {
-    var box = $("homeProducts"); box.textContent = "";
     var list = products.filter(function (p) { return !no(p.stok); });
-    list.forEach(function (p) { box.appendChild(makeCard(p)); });
     var show = list.slice(0, 6), dots = $("showDots"), i = 0;
     $("showcase").hidden = !show.length;
     dots.textContent = "";
