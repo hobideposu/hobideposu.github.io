@@ -343,7 +343,12 @@
       body.appendChild(el("h3", null, p.ad || ""));
       if (p.aciklama) body.appendChild(el("p", null, p.aciklama));
       var picked = null, ask;
-      if (p.renkler && p.renkler.length) body.appendChild(colorPicker(p, card, function (r) {
+      if (p.renkler && p.renkler.length === 1) {
+        picked = p.renkler[0];
+        var one = el("div", "color-one"), sw1 = el("span", "sw"); sw1.style.background = picked[1];
+        one.appendChild(sw1); one.appendChild(el("span", null, "Renk: " + picked[0]));
+        body.appendChild(one);
+      } else if (p.renkler && p.renkler.length) body.appendChild(colorPicker(p, card, function (r) {
         picked = r;
         var im2 = img.querySelector("img");
         if (im2 && (!r || r[2])) im2.src = photoUrl(r ? r[2] : p.foto);
@@ -454,6 +459,8 @@
       ["Antrasit", "linear-gradient(135deg,#7A7D83,#35373B)", "foto/canta-zinciri-antrasit.jpg"],
       ["Gold", "linear-gradient(135deg,#F1D9A6,#B8925A)", "foto/canta-zinciri-gold.jpg"],
       ["Gümüş", "linear-gradient(135deg,#F2F3F5,#A9ADB3)", "foto/canta-zinciri-gumus.jpg"] ] },
+    { ad: "D Demir Sap", diger: ["D Model Metal Çanta Sapı"], kategori: "Çanta Malzemeleri", foto: "foto/d-demir-sap-gold.jpg", renkler: [
+      ["Gold", "linear-gradient(135deg,#F1D9A6,#B8925A)", "foto/d-demir-sap-gold.jpg"] ] },
     { ad: "Yay Halka", kategori: "Hobi Malzemeleri", foto: "foto/yay-halka-hepsi.jpg", renkler: [
       ["Antrasit", "linear-gradient(135deg,#7A7D83,#35373B)", "foto/yay-halka-antrasit.jpg"],
       ["Gold", "linear-gradient(135deg,#F1D9A6,#B8925A)", "foto/yay-halka-gold.jpg"],
@@ -481,6 +488,8 @@
   }
   function render(d) {
     ekUrunler(d);
+    // Fotoğrafı olmayan ürünler sitede gösterilmez (tabloda kalır, fotoğrafı eklenince görünür)
+    d = Object.assign({}, d, { Urunler: (d.Urunler || []).filter(function (p) { return photoUrl(p.foto); }) });
     state.data = d;
     applySettings(settings(d));
     applyShipping(settings(d));

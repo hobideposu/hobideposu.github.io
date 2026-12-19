@@ -303,3 +303,4 @@ body.cal-open{overflow:hidden}
 .views{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
 .view-btn{width:46px;height:36px;border-radius:8px;border:2px solid #fff;background:#fff center/cover no-repeat;box-shadow:0 2px 8px rgba(0,0,0,.18);cursor:pointer;padding:0;opacity:.85}
 .view-btn.is-on{border-color:var(--pink);opacity:1}
+.color-one{display:flex;align-items:center;gap:8px;margin-top:6px;font-weight:700;font-size:15px;color:var(--brown)}
