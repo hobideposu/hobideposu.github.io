@@ -45,13 +45,8 @@
 .show-dot::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--line);transition:width .2s,background .2s}
 .show-dot[aria-current="true"]::before{width:24px;border-radius:5px;background:var(--pink)}
 
-/* Kategoriler daha ince, ürünler büyük */
+/* Ürün kartları büyük */
 .home-cats{padding-top:32px}
-.cat-tiles{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}
-.cat-tile{aspect-ratio:16/10}
-.cat-tile .tile-label{margin-top:auto;margin-bottom:14px;padding:8px 16px}
-.cat-tile .tile-label strong{font-size:20px}
-.cat-tile .ph{width:40%;height:auto;top:10%}
 .home-new{gap:22px;margin-top:20px}
 .home-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .see-all{font-weight:800;text-decoration:none}
@@ -73,8 +68,5 @@
   .hero2 .lead{font-size:16px}
   .show-main{border-radius:20px}
   .show-cap{left:10px;bottom:10px;padding:8px 12px}
-  .cat-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-  .cat-tile{aspect-ratio:1}
-  .cat-tile .tile-label strong{font-size:16px}
   .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 }
