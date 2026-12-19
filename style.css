@@ -298,3 +298,8 @@ body.cal-open{overflow:hidden}
 .color-opt.is-on{border-color:var(--pink);background:var(--pink-soft)}
 @media (max-width:640px){.color-list{grid-template-columns:1fr;left:-6px;right:-6px}.color-btn{padding:8px 10px;gap:7px;font-size:14px}.color-btn .color-count{display:none}.color-btn .color-txt{overflow:hidden;text-overflow:ellipsis}}
 .color-opt:first-child{grid-column:1/-1}
+
+/* Aynı ürünün farklı açılardan fotoğrafları */
+.views{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+.view-btn{width:46px;height:36px;border-radius:8px;border:2px solid #fff;background:#fff center/cover no-repeat;box-shadow:0 2px 8px rgba(0,0,0,.18);cursor:pointer;padding:0;opacity:.85}
+.view-btn.is-on{border-color:var(--pink);opacity:1}
