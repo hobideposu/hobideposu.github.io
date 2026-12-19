@@ -380,45 +380,51 @@
     list.forEach(function (p) { box.appendChild(makeCard(p)); });
   }
   // Ana sayfa: büyük ürün vitrini
+  // Ana sayfa: büyük ürün vitrini (parmakla ya da noktalarla kaydırılır)
   function renderHome(products) {
     var list = products.filter(function (p) { return !no(p.stok); });
-    var show = list.slice(0, 6), dots = $("showDots"), i = 0;
+    var show = list.slice(0, 6), dots = $("showDots"), track = $("showTrack"), i = 0;
     $("showcase").hidden = !show.length;
-    dots.textContent = "";
+    dots.textContent = ""; track.textContent = "";
+    clearInterval(state.showTimer);
     if (!show.length) return;
-    function go(n) {
-      i = (n + show.length) % show.length; var p = show[i];
-      $("showImg").src = photoUrl(p.foto); $("showImg").alt = p.ad || "";
-      $("showName").textContent = p.ad || ""; $("showCat").textContent = p.kategori || "";
-      $("showMain").onclick = function (e) { e.preventDefault(); searchBox.value = p.ad || ""; showResults(p.ad || ""); };
-      dots.querySelectorAll("button").forEach(function (b, j) { b.setAttribute("aria-current", String(j === i)); });
-    }
     show.forEach(function (p, j) {
+      var a = el("a", "show-main"); a.href = "#urunler";
+      var im = el("img"); im.src = photoUrl(p.foto); im.alt = p.ad || ""; im.draggable = false;
+      if (j) im.loading = "lazy";
+      var cap = el("span", "show-cap");
+      cap.appendChild(el("small", null, p.kategori || ""));
+      cap.appendChild(el("strong", null, p.ad || ""));
+      cap.appendChild(el("span", "show-go", "Ürünü gör →"));
+      a.appendChild(im); a.appendChild(cap);
+      a.onclick = function (e) { e.preventDefault(); searchBox.value = p.ad || ""; showResults(p.ad || ""); };
+      track.appendChild(a);
       var b = el("button", "show-dot"); b.type = "button"; b.setAttribute("aria-label", p.ad || (j + 1) + ". ürün");
       b.onclick = function () { go(j); restart(); };
       dots.appendChild(b);
-      var pre = new Image(); pre.src = photoUrl(p.foto);
     });
+    function mark() {
+      dots.querySelectorAll("button").forEach(function (b, j) { b.setAttribute("aria-current", String(j === i)); });
+    }
+    function go(n) {
+      i = (n + show.length) % show.length;
+      track.scrollTo({ left: i * track.clientWidth, behavior: "smooth" });
+      mark();
+    }
     var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     function restart() { clearInterval(state.showTimer); if (!calm) state.showTimer = setInterval(function () { go(i + 1); }, 4500); }
-    state.showStep = function (d) { go(i + d); restart(); };
-    go(0); restart();
-    // Telefonda parmakla sağa/sola kaydırınca sonraki/önceki ürün
-    var m = $("showMain");
-    if (m.dataset.swipe) return;
-    m.dataset.swipe = "1";
-    var sx = 0, sy = 0, moved = false;
-    m.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; moved = false; }, { passive: true });
-    m.addEventListener("touchend", function (e) {
-      var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
-      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
-        moved = true;
-        m.classList.remove("swipe-l", "swipe-r"); void m.offsetWidth;
-        m.classList.add(dx < 0 ? "swipe-l" : "swipe-r");
-        state.showStep(dx < 0 ? 1 : -1);
-      }
-    });
-    m.addEventListener("click", function (e) { if (moved) { e.preventDefault(); e.stopImmediatePropagation(); moved = false; } }, true);
+    var t;
+    track.onscroll = function () {
+      clearTimeout(t);
+      t = setTimeout(function () {
+        var n = Math.round(track.scrollLeft / track.clientWidth);
+        if (n !== i) { i = n; mark(); restart(); }
+      }, 80);
+    };
+    // Parmak vitrindeyken otomatik geçiş beklesin
+    track.ontouchstart = function () { clearInterval(state.showTimer); };
+    track.ontouchend = restart;
+    track.scrollLeft = 0; mark(); restart();
   }
   function money(v) {
     var n = String(v || "").replace(/[^\d]/g, "");
