@@ -559,8 +559,12 @@
       var href = "#kategori-" + slug(c.name);
       var a = el("a", "menu-link cat-link", c.name); a.href = href; a.dataset.cat = c.name;
       a.setAttribute("aria-haspopup", "true"); a.setAttribute("aria-expanded", "false");
-      a.insertAdjacentHTML("beforeend", '<svg class="chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg>');
-      a.addEventListener("click", function (e) { e.preventDefault(); if (canHover()) openPanel(a, c.name, href); else togglePanel(a, c.name, href); });
+      a.insertAdjacentHTML("beforeend", '<span class="chev-hit"><svg class="chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></span>');
+      a.addEventListener("click", function (e) {
+        // Başlığa tıklayınca kategorinin tüm ürünleri açılır; telefonda oka dokununca panel açılır
+        if (!canHover() && e.target.closest(".chev-hit")) { e.preventDefault(); togglePanel(a, c.name, href); }
+        else closePanel();
+      });
       a.addEventListener("mouseenter", function () { if (canHover()) { clearTimeout(state.panelOff); openPanel(a, c.name, href); } });
       a.addEventListener("mouseleave", function () { if (canHover()) state.panelOff = setTimeout(closePanel, 250); });
       bar.appendChild(a);
