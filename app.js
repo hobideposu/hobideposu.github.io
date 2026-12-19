@@ -261,6 +261,49 @@
     var box = document.getElementById("zoomBox");
     if (box && box.classList.contains("open")) { box.classList.remove("open"); document.body.style.overflow = ""; }
   }
+  // Renk seçenekli ürünler: "Renk seç" düğmesi, açılan renk listesi, seçilen rengin fotoğrafı
+  function colorPicker(p, card, onPick) {
+    var wrap = el("div", "color-pick");
+    var btn = el("button", "color-btn"); btn.type = "button";
+    btn.setAttribute("aria-expanded", "false");
+    var dot = el("span", "sw sw-multi"), txt = el("span", "color-txt", "Renk seç"), cnt = el("span", "color-count", p.renkler.length + " renk");
+    btn.appendChild(dot); btn.appendChild(txt); btn.appendChild(cnt);
+    btn.insertAdjacentHTML("beforeend", '<svg class="chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg>');
+    dot.style.background = "conic-gradient(" + p.renkler.map(function (r, i, a) {
+      var c = /gradient/.test(r[1]) ? (r[1].match(/#[0-9a-f]{6}/gi) || ["#ccc"])[0] : r[1];
+      return c + " " + (i / a.length * 360) + "deg " + ((i + 1) / a.length * 360) + "deg";
+    }).join(",") + ")";
+    var list = el("div", "color-list"); list.hidden = true; list.setAttribute("role", "listbox");
+    var all = el("button", "color-opt is-on", null); all.type = "button";
+    all.appendChild(el("span", "sw sw-multi")); all.firstChild.style.background = dot.style.background;
+    all.appendChild(el("span", null, "Tüm renkler"));
+    list.appendChild(all);
+    function choose(r, b) {
+      list.querySelectorAll(".color-opt").forEach(function (o) { o.classList.toggle("is-on", o === b); });
+      txt.textContent = r ? r[0] : "Renk seç";
+      cnt.hidden = !!r;
+      dot.className = "sw" + (r ? "" : " sw-multi");
+      dot.style.background = r ? r[1] : all.firstChild.style.background;
+      toggle(false); onPick(r);
+    }
+    all.onclick = function () { choose(null, all); };
+    p.renkler.forEach(function (r) {
+      var b = el("button", "color-opt"); b.type = "button"; b.setAttribute("role", "option");
+      var sw = el("span", "sw"); sw.style.background = r[1];
+      b.appendChild(sw); b.appendChild(el("span", null, r[0]));
+      b.onclick = function () { choose(r, b); };
+      list.appendChild(b);
+      var pre = new Image(); pre.src = photoUrl(r[2]);
+    });
+    function toggle(open) {
+      list.hidden = !open; btn.setAttribute("aria-expanded", String(open)); card.classList.toggle("picking", open);
+    }
+    btn.onclick = function () { toggle(list.hidden); };
+    document.addEventListener("click", function (e) { if (!list.hidden && !wrap.contains(e.target)) toggle(false); });
+    wrap.addEventListener("keydown", function (e) { if (e.key === "Escape") { toggle(false); btn.focus(); } });
+    wrap.appendChild(btn); wrap.appendChild(list);
+    return wrap;
+  }
   function makeCard(p) {
     {
       var out = no(p.stok);
@@ -272,7 +315,7 @@
         im.referrerPolicy = "no-referrer";
         im.onerror = function () { im.remove(); img.insertAdjacentHTML("afterbegin", YARN); };
         im.className = "zoomable"; im.title = "Büyütmek için dokun";
-        im.onclick = function () { openZoom(im.src, p.ad || ""); };
+        im.onclick = function () { openZoom(im.src, im.alt || p.ad || ""); };
         img.appendChild(im);
       } else img.innerHTML = YARN;
       var badges = el("div", "badges");
@@ -285,12 +328,23 @@
       if (p.kategori) body.appendChild(el("span", "card-cat", p.kategori));
       body.appendChild(el("h3", null, p.ad || ""));
       if (p.aciklama) body.appendChild(el("p", null, p.aciklama));
+      var picked = null, ask;
+      if (p.renkler && p.renkler.length) body.appendChild(colorPicker(p, card, function (r) {
+        picked = r;
+        var im2 = img.querySelector("img");
+        if (im2) { im2.src = photoUrl(r ? r[2] : p.foto); im2.alt = (p.ad || "") + (r ? " – " + r[0] : ""); }
+        setOrder();
+      }));
       var foot = el("div", "card-foot");
       var pt = priceText(p.fiyat);
       if (pt) foot.appendChild(el("span", "price", pt));
-      var ask = el("a", "ask" + (out ? "" : " order-btn"), out ? "Gelince haber ver →" : "Sipariş ver");
-      var msg = "Merhaba! " + (p.ad || "") + (out ? " tekrar gelince haber verir misiniz?" : " sipariş etmek istiyorum.");
-      ask.href = state.wa ? waLink(state.wa, msg) : (state.ig ? "https://ig.me/m/" + state.ig : "https://instagram.com/");
+      ask = el("a", "ask" + (out ? "" : " order-btn"), out ? "Gelince haber ver →" : "Sipariş ver");
+      function setOrder() {
+        var name = (p.ad || "") + (picked ? " (" + picked[0] + ")" : "");
+        var msg = "Merhaba! " + name + (out ? " tekrar gelince haber verir misiniz?" : " sipariş etmek istiyorum.");
+        ask.href = state.wa ? waLink(state.wa, msg) : (state.ig ? "https://ig.me/m/" + state.ig : "https://instagram.com/");
+      }
+      setOrder();
       ask.target = "_blank"; ask.rel = "noopener";
       foot.appendChild(ask);
       body.appendChild(foot);
@@ -345,17 +399,37 @@
   // Sitede tablodan bağımsız gösterilen ürünler (Fatma'nın gönderdiği gerçek fotoğraflar).
   // Tabloda aynı adda ürün varsa ve "foto" boşsa, sadece fotoğraf ona eklenir.
   var EK_URUNLER = [
-    { ad: "Bambu Model Plastik Çanta Sapı – Kaplumbağa Desen", kategori: "Çanta Malzemeleri", foto: "foto/bambu-sap-kaplumbaga.jpg", stok: "evet", yeni: "evet" },
-    { ad: "Bambu Görünümlü Plastik Çanta Sapı – Krem", kategori: "Çanta Malzemeleri", foto: "foto/bambu-sap-krem.jpg", stok: "evet", yeni: "evet" },
-    { ad: "Bambu Görünümlü Çanta Sapı – İnce Halka", kategori: "Çanta Malzemeleri", foto: "foto/bambu-sap-ince-halka.jpg", stok: "evet", yeni: "evet" },
-    { ad: "Bambu Görünümlü Çanta Sapı – Örgü Model", kategori: "Çanta Malzemeleri", foto: "foto/bambu-sap-orgu.jpg", stok: "evet", yeni: "evet" }
+    { ad: "5 cm Cüzdan Klips", kategori: "Çanta Malzemeleri", foto: "foto/klips-hepsi.jpg", renkler: [
+      ["Açık Mavi", "#4FC3E8", "foto/klips-acik-mavi.jpg"],
+      ["İnci", "#F4EEDF", "foto/klips-inci.jpg"],
+      ["Kahverengi", "#5A2E1A", "foto/klips-kahverengi.jpg"],
+      ["Kırmızı", "#D7263D", "foto/klips-kirmizi.jpg"],
+      ["Koyu Mavi", "#1F4FB8", "foto/klips-koyu-mavi.jpg"],
+      ["Mor", "#6A2DBF", "foto/klips-mor.jpg"],
+      ["Pembe", "#E8336B", "foto/klips-pembe.jpg"],
+      ["Pudra", "#F6B9A8", "foto/klips-pudra.jpg"],
+      ["Sarı", "#E9A21F", "foto/klips-sari.jpg"],
+      ["Siyah", "#151515", "foto/klips-siyah.jpg"] ] },
+    { ad: "13 cm Yuvarlak Metal Sap", kategori: "Çanta Malzemeleri", foto: "foto/metal-sap-hepsi.jpg", renkler: [
+      ["Antrasit", "linear-gradient(135deg,#7A7D83,#35373B)", "foto/metal-sap-antrasit.jpg"],
+      ["Gold", "linear-gradient(135deg,#F1D9A6,#B8925A)", "foto/metal-sap-gold.jpg"],
+      ["Gümüş", "linear-gradient(135deg,#F2F3F5,#A9ADB3)", "foto/metal-sap-gumus.jpg"] ] },
+    { ad: "Bambu Görünümlü Akrilik Çanta Sapı", kategori: "Çanta Malzemeleri", foto: "foto/bambu-sap-kaplumbaga.jpg", renkler: [
+      ["Kaplumbağa Desen", "linear-gradient(135deg,#C9822B,#5B220C 60%,#2E1208)", "foto/bambu-sap-kaplumbaga.jpg"],
+      ["Krem", "#EFE6D2", "foto/bambu-sap-krem.jpg"],
+      ["Hardal", "#D9A21B", "foto/bambu-sap-hardal.jpg"] ] },
+    { ad: "Bambu Görünümlü Çanta Sapı – İnce Halka", kategori: "Çanta Malzemeleri", foto: "foto/bambu-sap-ince-halka.jpg" },
+    { ad: "Bambu Görünümlü Çanta Sapı – Örgü Model", kategori: "Çanta Malzemeleri", foto: "foto/bambu-sap-orgu.jpg" }
   ];
   function ekUrunler(d) {
     var list = d.Urunler = d.Urunler || [];
     EK_URUNLER.forEach(function (e) {
       var f = list.filter(function (p) { return norm(p.ad) === norm(e.ad); })[0];
-      if (!f) list.push(Object.assign({ aciklama: "", fiyat: "" }, e));
-      else if (!String(f.foto || "").trim()) f.foto = e.foto;
+      if (!f) list.push(Object.assign({ aciklama: "", fiyat: "", stok: "evet", yeni: "evet" }, e));
+      else {
+        if (!String(f.foto || "").trim()) f.foto = e.foto;
+        if (e.renkler && !f.renkler) f.renkler = e.renkler;
+      }
     });
   }
   function render(d) {
