@@ -293,7 +293,7 @@
       b.appendChild(sw); b.appendChild(el("span", null, r[0]));
       b.onclick = function () { choose(r, b); };
       list.appendChild(b);
-      var pre = new Image(); pre.src = photoUrl(r[2]);
+      if (r[2]) { var pre = new Image(); pre.src = photoUrl(r[2]); }
     });
     function toggle(open) {
       list.hidden = !open; btn.setAttribute("aria-expanded", String(open)); card.classList.toggle("picking", open);
@@ -317,6 +317,20 @@
         im.className = "zoomable"; im.title = "Büyütmek için dokun";
         im.onclick = function () { openZoom(im.src, im.alt || p.ad || ""); };
         img.appendChild(im);
+        if (p.fotolar && p.fotolar.length > 1) {
+          var views = el("div", "views");
+          p.fotolar.forEach(function (f, i) {
+            var t = el("button", "view-btn" + (i ? "" : " is-on")); t.type = "button";
+            t.setAttribute("aria-label", (i + 1) + ". fotoğraf");
+            t.style.backgroundImage = "url('" + photoUrl(f) + "')";
+            t.onclick = function (e) {
+              e.stopPropagation(); im.src = photoUrl(f);
+              views.querySelectorAll(".view-btn").forEach(function (b) { b.classList.toggle("is-on", b === t); });
+            };
+            views.appendChild(t);
+          });
+          img.appendChild(views);
+        }
       } else img.innerHTML = YARN;
       var badges = el("div", "badges");
       if (yes(p.yeni)) badges.appendChild(el("span", "badge", "Yeni"));
@@ -332,7 +346,8 @@
       if (p.renkler && p.renkler.length) body.appendChild(colorPicker(p, card, function (r) {
         picked = r;
         var im2 = img.querySelector("img");
-        if (im2) { im2.src = photoUrl(r ? r[2] : p.foto); im2.alt = (p.ad || "") + (r ? " – " + r[0] : ""); }
+        if (im2 && (!r || r[2])) im2.src = photoUrl(r ? r[2] : p.foto);
+        if (im2) { im2.alt = (p.ad || "") + (r ? " – " + r[0] : ""); }
         setOrder();
       }));
       var foot = el("div", "card-foot");
@@ -426,6 +441,20 @@
       ["Antrasit", "linear-gradient(135deg,#7A7D83,#35373B)", "foto/yuvarlak-kilit-antrasit.jpg"],
       ["Gold", "linear-gradient(135deg,#F1D9A6,#B8925A)", "foto/yuvarlak-kilit-gold.jpg"],
       ["Gümüş", "linear-gradient(135deg,#F2F3F5,#A9ADB3)", "foto/yuvarlak-kilit-gumus.jpg"] ] },
+    { ad: "Üçgen Kilit", kategori: "Çanta Malzemeleri", foto: "foto/ucgen-kilit-hepsi.jpg", renkler: [
+      ["Antrasit", "linear-gradient(135deg,#7A7D83,#35373B)", "foto/ucgen-kilit-antrasit.jpg"],
+      ["Gold", "linear-gradient(135deg,#F1D9A6,#B8925A)", "foto/ucgen-kilit-gold.jpg"],
+      ["Gümüş", "linear-gradient(135deg,#F2F3F5,#A9ADB3)", "foto/ucgen-kilit-gumus.jpg"] ] },
+    { ad: "Deri Dikmeli Spor Sap", kategori: "Çanta Malzemeleri", foto: "foto/deri-spor-sap.jpg", renkler: [
+      ["Krem", "#EFE2C8"], ["Antrasit", "#5A5652"], ["Bej", "#E3C9A3"], ["Siyah", "#151515"],
+      ["Kahverengi", "#5A2A1C"], ["Haki", "#5E6340"], ["Taba", "#C1652A"], ["Bordo", "#5E1F1C"] ] },
+    { ad: "Dikmeli Mıknatıslı Çıtçıt", kategori: "Çanta Malzemeleri", foto: "foto/citcit-hepsi.jpg", renkler: [
+      ["Gümüş", "linear-gradient(135deg,#F2F3F5,#A9ADB3)"], ["Gold", "linear-gradient(135deg,#F1D9A6,#B8925A)"], ["Antrasit", "linear-gradient(135deg,#7A7D83,#35373B)"] ] },
+    { ad: "Yay Halka", kategori: "Hobi Malzemeleri", foto: "foto/yay-halka-hepsi.jpg", renkler: [
+      ["Antrasit", "linear-gradient(135deg,#7A7D83,#35373B)", "foto/yay-halka-antrasit.jpg"],
+      ["Gold", "linear-gradient(135deg,#F1D9A6,#B8925A)", "foto/yay-halka-gold.jpg"],
+      ["Gümüş", "linear-gradient(135deg,#F2F3F5,#A9ADB3)", "foto/yay-halka-gumus.jpg"] ] },
+    { ad: "Tığ Seti", kategori: "Hobi Malzemeleri", foto: "foto/tig-seti-1.jpg", fotolar: ["foto/tig-seti-1.jpg", "foto/tig-seti-2.jpg"] },
     { ad: "Bambu Görünümlü Akrilik Çanta Sapı", kategori: "Çanta Malzemeleri", foto: "foto/bambu-sap-kaplumbaga.jpg", renkler: [
       ["Kaplumbağa Desen", "linear-gradient(135deg,#C9822B,#5B220C 60%,#2E1208)", "foto/bambu-sap-kaplumbaga.jpg"],
       ["Krem", "#EFE6D2", "foto/bambu-sap-krem.jpg"],
@@ -441,6 +470,7 @@
       else {
         if (!String(f.foto || "").trim()) f.foto = e.foto;
         if (e.renkler && !f.renkler) f.renkler = e.renkler;
+        if (e.fotolar && !f.fotolar) f.fotolar = e.fotolar;
       }
     });
   }
