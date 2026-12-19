@@ -342,7 +342,24 @@
   }
 
   /* ---------- çalıştır ---------- */
+  // Sitede tablodan bağımsız gösterilen ürünler (Fatma'nın gönderdiği gerçek fotoğraflar).
+  // Tabloda aynı adda ürün varsa ve "foto" boşsa, sadece fotoğraf ona eklenir.
+  var EK_URUNLER = [
+    { ad: "Bambu Model Plastik Çanta Sapı – Kaplumbağa Desen", kategori: "Çanta Malzemeleri", foto: "foto/bambu-sap-kaplumbaga.jpg", stok: "evet", yeni: "evet" },
+    { ad: "Bambu Görünümlü Plastik Çanta Sapı – Krem", kategori: "Çanta Malzemeleri", foto: "foto/bambu-sap-krem.jpg", stok: "evet", yeni: "evet" },
+    { ad: "Bambu Görünümlü Çanta Sapı – İnce Halka", kategori: "Çanta Malzemeleri", foto: "foto/bambu-sap-ince-halka.jpg", stok: "evet", yeni: "evet" },
+    { ad: "Bambu Görünümlü Çanta Sapı – Örgü Model", kategori: "Çanta Malzemeleri", foto: "foto/bambu-sap-orgu.jpg", stok: "evet", yeni: "evet" }
+  ];
+  function ekUrunler(d) {
+    var list = d.Urunler = d.Urunler || [];
+    EK_URUNLER.forEach(function (e) {
+      var f = list.filter(function (p) { return norm(p.ad) === norm(e.ad); })[0];
+      if (!f) list.push(Object.assign({ aciklama: "", fiyat: "" }, e));
+      else if (!String(f.foto || "").trim()) f.foto = e.foto;
+    });
+  }
   function render(d) {
+    ekUrunler(d);
     state.data = d;
     applySettings(settings(d));
     applyShipping(settings(d));
