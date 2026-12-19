@@ -450,6 +450,10 @@
       ["Kahverengi", "#5A2A1C"], ["Haki", "#5E6340"], ["Taba", "#C1652A"], ["Bordo", "#5E1F1C"] ] },
     { ad: "Dikmeli Mıknatıslı Çıtçıt", kategori: "Çanta Malzemeleri", foto: "foto/citcit-hepsi.jpg", renkler: [
       ["Gümüş", "linear-gradient(135deg,#F2F3F5,#A9ADB3)"], ["Gold", "linear-gradient(135deg,#F1D9A6,#B8925A)"], ["Antrasit", "linear-gradient(135deg,#7A7D83,#35373B)"] ] },
+    { ad: "Çanta Zinciri", diger: ["Klasik Çanta Zinciri"], kategori: "Çanta Malzemeleri", foto: "foto/canta-zinciri-hepsi.jpg", renkler: [
+      ["Antrasit", "linear-gradient(135deg,#7A7D83,#35373B)", "foto/canta-zinciri-antrasit.jpg"],
+      ["Gold", "linear-gradient(135deg,#F1D9A6,#B8925A)", "foto/canta-zinciri-gold.jpg"],
+      ["Gümüş", "linear-gradient(135deg,#F2F3F5,#A9ADB3)", "foto/canta-zinciri-gumus.jpg"] ] },
     { ad: "Yay Halka", kategori: "Hobi Malzemeleri", foto: "foto/yay-halka-hepsi.jpg", renkler: [
       ["Antrasit", "linear-gradient(135deg,#7A7D83,#35373B)", "foto/yay-halka-antrasit.jpg"],
       ["Gold", "linear-gradient(135deg,#F1D9A6,#B8925A)", "foto/yay-halka-gold.jpg"],
@@ -465,8 +469,9 @@
   function ekUrunler(d) {
     var list = d.Urunler = d.Urunler || [];
     EK_URUNLER.forEach(function (e) {
-      var f = list.filter(function (p) { return norm(p.ad) === norm(e.ad); })[0];
-      if (!f) list.push(Object.assign({ aciklama: "", fiyat: "", stok: "evet", yeni: "evet" }, e));
+      var names = [e.ad].concat(e.diger || []).map(norm);
+      var f = list.filter(function (p) { return names.indexOf(norm(p.ad)) > -1; })[0];
+      if (!f) { var n = Object.assign({ aciklama: "", fiyat: "", stok: "evet", yeni: "evet" }, e); delete n.diger; list.push(n); }
       else {
         if (!String(f.foto || "").trim()) f.foto = e.foto;
         if (e.renkler && !f.renkler) f.renkler = e.renkler;
