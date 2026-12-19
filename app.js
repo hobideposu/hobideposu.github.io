@@ -422,6 +422,10 @@
       ["Antrasit", "linear-gradient(135deg,#7A7D83,#35373B)", "foto/kup-zincir-antrasit.jpg"],
       ["Gold", "linear-gradient(135deg,#F1D9A6,#B8925A)", "foto/kup-zincir-gold.jpg"],
       ["Gümüş", "linear-gradient(135deg,#F2F3F5,#A9ADB3)", "foto/kup-zincir-gumus.jpg"] ] },
+    { ad: "Yuvarlak Kilit", kategori: "Çanta Malzemeleri", foto: "foto/yuvarlak-kilit-hepsi.jpg", renkler: [
+      ["Antrasit", "linear-gradient(135deg,#7A7D83,#35373B)", "foto/yuvarlak-kilit-antrasit.jpg"],
+      ["Gold", "linear-gradient(135deg,#F1D9A6,#B8925A)", "foto/yuvarlak-kilit-gold.jpg"],
+      ["Gümüş", "linear-gradient(135deg,#F2F3F5,#A9ADB3)", "foto/yuvarlak-kilit-gumus.jpg"] ] },
     { ad: "Bambu Görünümlü Akrilik Çanta Sapı", kategori: "Çanta Malzemeleri", foto: "foto/bambu-sap-kaplumbaga.jpg", renkler: [
       ["Kaplumbağa Desen", "linear-gradient(135deg,#C9822B,#5B220C 60%,#2E1208)", "foto/bambu-sap-kaplumbaga.jpg"],
       ["Krem", "#EFE6D2", "foto/bambu-sap-krem.jpg"],
