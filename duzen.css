@@ -76,3 +76,7 @@
 .ig-float svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:1.9}
 .ig-float .dot{fill:#fff;stroke:none}
 .wa-float:not([hidden])+.ig-float{bottom:90px}
+
+/* Hakkımızda: logo */
+.about-logo{width:clamp(160px,22vw,220px);aspect-ratio:1;border-radius:50%;background:var(--sand);display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+.about-logo img{width:84%;height:84%}
