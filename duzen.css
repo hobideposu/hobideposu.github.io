@@ -108,3 +108,8 @@
 }
 .chev-hit{display:inline-flex;align-items:center;align-self:stretch;padding:0 4px}
 @media (hover:none){.chev-hit{margin-right:-14px;padding:0 14px 0 8px}}
+.show-main{touch-action:pan-y}
+.show-main.swipe-l img{animation:swipeL .35s ease}
+.show-main.swipe-r img{animation:swipeR .35s ease}
+@keyframes swipeL{from{transform:translateX(40px);opacity:.3}to{transform:none;opacity:1}}
+@keyframes swipeR{from{transform:translateX(-40px);opacity:.3}to{transform:none;opacity:1}}
