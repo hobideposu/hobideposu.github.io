@@ -333,7 +333,6 @@
         }
       } else img.innerHTML = YARN;
       var badges = el("div", "badges");
-      if (yes(p.yeni)) badges.appendChild(el("span", "badge", "Yeni"));
       if (out) badges.appendChild(el("span", "badge out", "Tükendi"));
       img.appendChild(badges);
       card.appendChild(img);
