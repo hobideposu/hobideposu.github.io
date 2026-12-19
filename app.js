@@ -414,6 +414,10 @@
       ["Antrasit", "linear-gradient(135deg,#7A7D83,#35373B)", "foto/metal-sap-antrasit.jpg"],
       ["Gold", "linear-gradient(135deg,#F1D9A6,#B8925A)", "foto/metal-sap-gold.jpg"],
       ["Gümüş", "linear-gradient(135deg,#F2F3F5,#A9ADB3)", "foto/metal-sap-gumus.jpg"] ] },
+    { ad: "L Cüzdan Klips", kategori: "Çanta Malzemeleri", foto: "foto/l-klips-gold.jpg", renkler: [
+      ["Antrasit", "linear-gradient(135deg,#7A7D83,#35373B)", "foto/l-klips-antrasit.jpg"],
+      ["Gold", "linear-gradient(135deg,#F1D9A6,#B8925A)", "foto/l-klips-gold.jpg"],
+      ["Gümüş", "linear-gradient(135deg,#F2F3F5,#A9ADB3)", "foto/l-klips-gumus.jpg"] ] },
     { ad: "Bambu Görünümlü Akrilik Çanta Sapı", kategori: "Çanta Malzemeleri", foto: "foto/bambu-sap-kaplumbaga.jpg", renkler: [
       ["Kaplumbağa Desen", "linear-gradient(135deg,#C9822B,#5B220C 60%,#2E1208)", "foto/bambu-sap-kaplumbaga.jpg"],
       ["Krem", "#EFE6D2", "foto/bambu-sap-krem.jpg"],
