@@ -1,0 +1,80 @@
+/* Yeni düzen (Aralık 2026): sade logo, büyük arama, büyük ürün vitrini */
+
+/* Başlık: küçük, sade logo + ortada büyük arama */
+.site-header{z-index:40}
+.header-inner{flex-wrap:nowrap;gap:28px;padding-top:10px;padding-bottom:10px}
+.brand{flex:none;font-size:19px;gap:10px}
+.brand img{width:44px;height:44px}
+.brand-tag{font-size:11px;padding:2px 9px;background:none;color:var(--pink);border:1px solid var(--pink-light)}
+
+.find{position:relative;flex:1 1 auto;max-width:640px;display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:999px;padding:4px 4px 4px 18px;min-height:52px;transition:border-color .15s,box-shadow .15s}
+.find:focus-within{border-color:var(--pink);box-shadow:0 0 0 4px var(--pink-soft)}
+.find>svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--muted);stroke-width:2}
+.find input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:16px;color:var(--ink)}
+.find input::-webkit-search-cancel-button{cursor:pointer}
+.find-btn{flex:none;min-height:42px;padding:0 24px;border:0;border-radius:999px;background:var(--pink);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+.find-btn:hover,.find-btn:focus-visible{background:var(--pink-dark)}
+.find-list{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:30;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 40px rgba(74,30,12,.18);padding:8px;display:flex;flex-direction:column;gap:2px;max-height:min(70vh,520px);overflow:auto}
+.find-list[hidden]{display:none}
+.find-item{display:flex;align-items:center;gap:14px;width:100%;padding:8px 10px;border:0;border-radius:14px;background:none;font:inherit;text-align:left;cursor:pointer;color:var(--brown)}
+.find-item:hover,.find-item:focus-visible{background:var(--cream);outline:0}
+.find-item img{flex:none;width:64px;height:48px;border-radius:10px;object-fit:cover;background:var(--sand)}
+.find-txt{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.find-txt strong{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.find-txt small{color:var(--pink);font-weight:700;font-size:13px}
+.find-more{margin-top:4px;padding:12px;border:0;border-radius:14px;background:var(--pink-soft);color:var(--pink-dark);font:inherit;font-weight:800;cursor:pointer}
+.find-more:hover,.find-more:focus-visible{background:#F7D3DA}
+.find-empty{margin:0;padding:14px;color:var(--muted);font-weight:600}
+
+/* Ana sayfa: solda kısa yazı, sağda büyük ürün fotoğrafı */
+.hero2{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center;padding-top:40px;padding-bottom:24px}
+.hero2-text{display:flex;flex-direction:column;gap:18px}
+.hero2 h1{font-size:clamp(34px,4.4vw,54px)}
+.hero2 h1 em{color:var(--pink)}
+.hero2 .lead{font-size:18px}
+.showcase{position:relative}
+.show-main{position:relative;display:block;aspect-ratio:4/3;border-radius:28px;overflow:hidden;background:#fff;box-shadow:0 18px 50px rgba(74,30,12,.14);text-decoration:none}
+.show-main img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.show-main:hover img{transform:scale(1.03)}
+.show-cap{position:absolute;left:18px;bottom:18px;max-width:calc(100% - 36px);display:flex;flex-direction:column;gap:2px;background:rgba(255,255,255,.94);border-radius:16px;padding:12px 18px;box-shadow:0 6px 20px rgba(74,30,12,.12)}
+.show-cap small{color:var(--pink);font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.show-cap strong{font-family:'Fraunces',serif;color:var(--brown);font-size:clamp(18px,2vw,24px);line-height:1.2}
+.show-go{color:var(--pink);font-weight:800;font-size:14px}
+.show-dots{display:flex;justify-content:center;gap:4px;margin-top:10px}
+.show-dot{width:28px;height:28px;border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.show-dot::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--line);transition:width .2s,background .2s}
+.show-dot[aria-current="true"]::before{width:24px;border-radius:5px;background:var(--pink)}
+
+/* Kategoriler daha ince, ürünler büyük */
+.home-cats{padding-top:32px}
+.cat-tiles{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}
+.cat-tile{aspect-ratio:16/10}
+.cat-tile .tile-label{margin-top:auto;margin-bottom:14px;padding:8px 16px}
+.cat-tile .tile-label strong{font-size:20px}
+.cat-tile .ph{width:40%;height:auto;top:10%}
+.home-new{gap:22px;margin-top:20px}
+.home-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.see-all{font-weight:800;text-decoration:none}
+.product-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:26px}
+.card{transition:box-shadow .2s,transform .2s}
+.card:hover{box-shadow:0 14px 36px rgba(74,30,12,.12)}
+.card-img{aspect-ratio:1}
+
+@media (max-width:860px){
+  .hero2{grid-template-columns:1fr;padding-top:24px}
+  .showcase{order:-1}
+}
+@media (max-width:640px){
+  .site-header{position:relative}
+  .header-inner{flex-wrap:wrap;gap:10px}
+  .find{flex:1 1 100%;max-width:none;min-height:48px}
+  .find-btn{padding:0 18px}
+  .hero2 h1{font-size:32px}
+  .hero2 .lead{font-size:16px}
+  .show-main{border-radius:20px}
+  .show-cap{left:10px;bottom:10px;padding:8px 12px}
+  .cat-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .cat-tile{aspect-ratio:1}
+  .cat-tile .tile-label strong{font-size:16px}
+  .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+}
