@@ -401,7 +401,24 @@
     });
     var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     function restart() { clearInterval(state.showTimer); if (!calm) state.showTimer = setInterval(function () { go(i + 1); }, 4500); }
+    state.showStep = function (d) { go(i + d); restart(); };
     go(0); restart();
+    // Telefonda parmakla sağa/sola kaydırınca sonraki/önceki ürün
+    var m = $("showMain");
+    if (m.dataset.swipe) return;
+    m.dataset.swipe = "1";
+    var sx = 0, sy = 0, moved = false;
+    m.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; moved = false; }, { passive: true });
+    m.addEventListener("touchend", function (e) {
+      var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+        moved = true;
+        m.classList.remove("swipe-l", "swipe-r"); void m.offsetWidth;
+        m.classList.add(dx < 0 ? "swipe-l" : "swipe-r");
+        state.showStep(dx < 0 ? 1 : -1);
+      }
+    });
+    m.addEventListener("click", function (e) { if (moved) { e.preventDefault(); e.stopImmediatePropagation(); moved = false; } }, true);
   }
   function money(v) {
     var n = String(v || "").replace(/[^\d]/g, "");
