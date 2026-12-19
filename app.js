@@ -9,7 +9,7 @@
     Galeri: ["foto"],
     SSS: ["soru", "cevap"]
   };
-  var CACHE_KEY = "hobideposu-veri-v1";
+  var CACHE_KEY = "hobideposu-veri-v2";
   var cfg = window.HOBI_CONFIG || {};
   var state = { data: null, filter: "Tümü", query: "" };
 
@@ -555,8 +555,9 @@
   if (cached && cfg.SHEET_ID && cached.id === cfg.SHEET_ID) render(cached.data);
 
   loadAll().then(function (d) {
-    render(d);
+    // Önce tablonun kendi hâlini sakla (sitedeki ek ürünler önbelleğe karışmasın)
     if (cfg.SHEET_ID) { try { localStorage.setItem(CACHE_KEY, JSON.stringify({ id: cfg.SHEET_ID, data: d })); } catch (e) {} }
+    render(d);
   }).catch(function () {
     if (!state.data) render(window.HOBI_ORNEK);
   });
