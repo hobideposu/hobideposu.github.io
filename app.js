@@ -255,7 +255,7 @@
   // Ürün fotoğrafına tıklayınca büyük göster
   // Büyüteç: fotoğrafın istenen yerini daha da yakınlaştırır (fare ile gezdirme, telefonda basılı tutup kaydırma)
   function setupLoupe(box) {
-    var img = box.querySelector(".zoom-wrap img"), lens = box.querySelector(".loupe"), Z = 2.5;
+    var img = box.querySelector(".zoom-wrap img"), lens = box.querySelector(".loupe"), Z = 1.6;
     function show(e, touch) {
       var r = img.getBoundingClientRect();
       var x = e.clientX - r.left, y = e.clientY - r.top;
@@ -279,7 +279,7 @@
     img.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") hide(); });
     img.addEventListener("wheel", function (e) {
       e.preventDefault();
-      Z = Math.min(5, Math.max(1.5, Z + (e.deltaY < 0 ? 0.5 : -0.5)));
+      Z = Math.min(4, Math.max(1.25, Z + (e.deltaY < 0 ? 0.25 : -0.25)));
       show(e, false);
     }, { passive: false });
     img.addEventListener("contextmenu", function (e) { e.preventDefault(); });
