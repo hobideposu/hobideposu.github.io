@@ -718,14 +718,22 @@
   ];
   function ekUrunler(d) {
     var list = d.Urunler = d.Urunler || [];
-    var sheet = list.slice(), used = [];
+    var sheet = list.slice(), used = [], shared = [];
     EK_URUNLER.forEach(function (e) {
       // ad = tablodaki adı (eşleştirme için), goster = sitede görünen ad (varsa)
       var names = [e.ad].concat(e.diger || []).map(norm);
       var f = sheet.filter(function (p) { return used.indexOf(p) < 0 && names.indexOf(norm(p.ad)) > -1; })[0];
       if (!f) {
         var n = Object.assign({ aciklama: "", fiyat: "", stok: "evet", yeni: "evet" }, e);
-        if (e.goster) n.ad = e.goster;
+        if (e.goster) {
+          n.ad = e.goster;
+          // Tabloda sitedeki adıyla yazılmış satır varsa (aynı adlı ürünler ortak kullanır) fiyatını al
+          var g = sheet.filter(function (p) { return norm(p.ad) === norm(e.goster); })[0];
+          if (g) {
+            ["fiyat", "aciklama", "stok"].forEach(function (k) { if (String(g[k] || "").trim()) n[k] = g[k]; });
+            if (shared.indexOf(g) < 0) shared.push(g);
+          }
+        }
         delete n.diger; delete n.goster; list.push(n);
       } else {
         used.push(f);
@@ -735,6 +743,8 @@
         if (e.fotolar && !f.fotolar) f.fotolar = e.fotolar;
       }
     });
+    // ortak kullanılan satırın kendisi ayrıca listelenmesin
+    shared.forEach(function (g) { var i = list.indexOf(g); if (i > -1 && used.indexOf(g) < 0) list.splice(i, 1); });
   }
   /* ---------- sepet (WhatsApp'tan sipariş) ---------- */
   var CART_KEY = "hobideposu-sepet-v1";
