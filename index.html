@@ -13,9 +13,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=67">
-<link rel="stylesheet" href="pastel.css?v=67">
-<link rel="stylesheet" href="duzen.css?v=67">
+<link rel="stylesheet" href="style.css?v=68">
+<link rel="stylesheet" href="pastel.css?v=68">
+<link rel="stylesheet" href="duzen.css?v=68">
+<link rel="stylesheet" href="sepet.css?v=68">
 </head>
 <body>
 
@@ -46,6 +47,11 @@
       <button type="submit" class="find-btn">Ara</button>
       <div id="findList" class="find-list" role="listbox" hidden></div>
     </form>
+    <button type="button" class="cart-btn" id="cartBtn" aria-label="Sepetim" aria-controls="cartBox">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg>
+      <span class="cart-word">Sepetim</span>
+      <span class="cart-count" id="cartCount" hidden>0</span>
+    </button>
   </div>
   <nav class="menu-bar" aria-label="Ana menü">
     <div class="wrap menu-inner">
@@ -102,7 +108,7 @@
   <section id="urunler" class="wrap section" data-view="urunler">
     <div class="section-head">
       <h2 id="urunBaslik">Tüm ürünler</h2>
-      <p>Beğendiğin ürünü yayında sor ya da hemen WhatsApp'tan mesaj at.</p>
+      <p>Beğendiğin ürünleri sepete ekle, siparişini WhatsApp'tan tek mesajla gönder.</p>
     </div>
     <div id="filters" class="filters" hidden></div>
     <div id="products" class="product-grid"><p class="muted">Yükleniyor…</p></div>
@@ -127,7 +133,7 @@
         </article>
         <article class="order-card">
           <h3 class="order-title"><span class="order-num">2</span>Yayın Dışı Sipariş</h3>
-          <p>Yayını beklemek istemiyor musun? İstediğin ürünü WhatsApp'tan ya da Instagram'dan bize yaz, siparişini hemen hazırlayalım.</p>
+          <p>Yayını beklemek istemiyor musun? Ürünleri sepete ekle, <strong>Sepetim</strong>'den “WhatsApp'tan siparişi gönder”e bas; ürünler ve toplam tutar hazır mesaj olarak bize gelsin. İstersen WhatsApp'tan ya da Instagram'dan doğrudan da yazabilirsin.</p>
           <p class="ship-note" data-ship-note>🚚 Site üzerinden verilen <strong class="ship-amt">1.500 TL</strong> ve üzeri siparişlerde <strong>kargo bedava!</strong></p>
           <div class="btn-row">
             <a class="btn btn-primary" data-wa href="#">WhatsApp'tan yaz</a>
@@ -174,6 +180,27 @@
   </div>
 </footer>
 
+<dialog id="cartBox" class="cart-box" aria-labelledby="cartTitle">
+  <div class="cart-inner">
+    <div class="cart-head">
+      <h2 id="cartTitle">Sepetim</h2>
+      <button type="button" class="cart-close" aria-label="Sepeti kapat">×</button>
+    </div>
+    <div id="cartList" class="cart-list"></div>
+    <div id="cartFoot" class="cart-foot">
+      <p id="cartShip" class="cart-ship"></p>
+      <div class="cart-total"><span>Toplam</span><strong id="cartTotal">0 TL</strong></div>
+      <p id="cartNote" class="cart-note" hidden></p>
+      <a id="cartSend" class="btn cart-send" href="#" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c.3 2 2.5 4.2 4.5 4.5l1-1.2 2 1-.4 1.4c-3.6.6-7.4-3.2-6.8-6.8L10.7 8l1 2z"/></svg>
+        WhatsApp'tan siparişi gönder
+      </a>
+      <button type="button" id="cartClear" class="cart-clear">Sepeti boşalt</button>
+    </div>
+  </div>
+</dialog>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
 <a class="wa-float" data-wa href="#" aria-label="WhatsApp'tan yaz">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c.3 2 2.5 4.2 4.5 4.5l1-1.2 2 1-.4 1.4c-3.6.6-7.4-3.2-6.8-6.8L10.7 8l1 2z"/></svg>
 </a>
@@ -181,8 +208,8 @@
 <a class="ig-float" data-ig href="#" aria-label="Instagram'da takip et">
   <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" class="dot"/></svg>
 </a>
-<script src="config.js?v=67"></script>
-<script src="ornek-veri.js?v=67"></script>
-<script src="app.js?v=67"></script>
+<script src="config.js?v=68"></script>
+<script src="ornek-veri.js?v=68"></script>
+<script src="app.js?v=68"></script>
 </body>
 </html>
