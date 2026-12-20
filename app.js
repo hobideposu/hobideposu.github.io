@@ -399,11 +399,8 @@
       var a = el("a", "show-main"); a.href = "#urunler";
       var im = el("img"); im.src = photoUrl(p.foto); im.alt = p.ad || ""; im.draggable = false;
       if (j) im.loading = "lazy";
-      var cap = el("span", "show-cap");
-      cap.appendChild(el("small", null, p.kategori || ""));
-      cap.appendChild(el("strong", null, p.ad || ""));
-      cap.appendChild(el("span", "show-go", "Ürünü gör →"));
-      a.appendChild(im); a.appendChild(cap);
+      a.setAttribute("aria-label", p.ad || "");
+      a.appendChild(im);
       a.onclick = function (e) { e.preventDefault(); searchBox.value = p.ad || ""; showResults(p.ad || ""); };
       track.appendChild(a);
       var b = el("button", "show-dot"); b.type = "button"; b.setAttribute("aria-label", p.ad || (j + 1) + ". ürün");
