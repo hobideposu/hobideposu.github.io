@@ -503,7 +503,7 @@
       ["Gold", "linear-gradient(135deg,#F1D9A6,#B8925A)", "foto/ucgen-kilit-gold.jpg"],
       ["Gümüş", "linear-gradient(135deg,#F2F3F5,#A9ADB3)", "foto/ucgen-kilit-gumus.jpg"] ] },
     { ad: "Deri Dikmeli Spor Sap", kategori: "Çanta Malzemeleri", foto: "foto/deri-spor-sap.jpg", renkler: [
-      ["Krem", "#EFE2C8"], ["Antrasit", "#5A5652"], ["Bej", "#E3C9A3"], ["Siyah", "#151515"],
+      ["Krem", "#EFE2C8"], ["Gri", "#6E6A66"], ["Bej", "#E3C9A3"], ["Siyah", "#151515"],
       ["Kahverengi", "#5A2A1C"], ["Haki", "#5E6340"], ["Taba", "#C1652A"], ["Bordo", "#5E1F1C"] ] },
     { ad: "Dikmeli Mıknatıslı Çıtçıt", kategori: "Çanta Malzemeleri", foto: "foto/citcit-hepsi.jpg", renkler: [
       ["Gümüş", "linear-gradient(135deg,#F2F3F5,#A9ADB3)"], ["Gold", "linear-gradient(135deg,#F1D9A6,#B8925A)"], ["Antrasit", "linear-gradient(135deg,#7A7D83,#35373B)"] ] },
