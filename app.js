@@ -586,7 +586,7 @@
       ["Antrasit", "linear-gradient(135deg,#7A7D83,#35373B)", "foto/l-klips-antrasit.jpg"],
       ["Gold", "linear-gradient(135deg,#F1D9A6,#B8925A)", "foto/l-klips-gold.jpg"],
       ["Gümüş", "linear-gradient(135deg,#F2F3F5,#A9ADB3)", "foto/l-klips-gumus.jpg"] ] },
-    { ad: "Küp Zincir", kategori: "Çanta Malzemeleri", foto: "foto/kup-zincir-hepsi.jpg", renkler: [
+    { ad: "Küp Çanta Zinciri", diger: ["Küp Zincir"], kategori: "Çanta Malzemeleri", foto: "foto/kup-zincir-hepsi.jpg", renkler: [
       ["Antrasit", "linear-gradient(135deg,#7A7D83,#35373B)", "foto/kup-zincir-antrasit.jpg"],
       ["Gold", "linear-gradient(135deg,#F1D9A6,#B8925A)", "foto/kup-zincir-gold.jpg"],
       ["Gümüş", "linear-gradient(135deg,#F2F3F5,#A9ADB3)", "foto/kup-zincir-gumus.jpg"] ] },
