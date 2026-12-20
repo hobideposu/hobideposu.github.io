@@ -440,14 +440,34 @@
     }
     prev.onclick = function (e) { e.stopPropagation(); go(cur - 1, true); };
     next.onclick = function (e) { e.stopPropagation(); go(cur + 1, true); };
-    var sx = null, sy = 0, swiped = false;
-    im.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; swiped = false; }, { passive: true });
-    im.addEventListener("touchend", function (e) {
+    // Kaydırma: dokunmatik (touch) ve kalem/fare (pointer) için; yatay harekette sayfa kaymasın
+    var sx = null, sy = 0, lx = 0, ly = 0, horiz = false, swiped = false;
+    function startAt(x, y) { sx = lx = x; sy = ly = y; horiz = false; }
+    function moveTo(x, y, e) {
       if (sx === null) return;
-      var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
-      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) { swiped = true; go(cur + (dx < 0 ? 1 : -1), true); }
-    });
-    im.addEventListener("click", function (e) { if (swiped) { e.stopImmediatePropagation(); swiped = false; } }, true);
+      lx = x; ly = y;
+      var dx = x - sx, dy = y - sy;
+      if (!horiz && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) horiz = true;
+      if (horiz && e && e.cancelable) e.preventDefault();
+    }
+    function endAt() {
+      if (sx === null) return;
+      var dx = lx - sx, dy = ly - sy; sx = null;
+      if (Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(dy)) {
+        swiped = true; setTimeout(function () { swiped = false; }, 400);
+        go(cur + (dx < 0 ? 1 : -1), true);
+      }
+    }
+    img.addEventListener("touchstart", function (e) { startAt(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    img.addEventListener("touchmove", function (e) { moveTo(e.touches[0].clientX, e.touches[0].clientY, e); }, { passive: false });
+    img.addEventListener("touchend", endAt);
+    img.addEventListener("touchcancel", endAt);
+    if (!("ontouchstart" in window)) {
+      img.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse") startAt(e.clientX, e.clientY); });
+      img.addEventListener("pointermove", function (e) { if (e.pointerType !== "mouse") moveTo(e.clientX, e.clientY, e); });
+      img.addEventListener("pointerup", function (e) { if (e.pointerType !== "mouse") endAt(); });
+    }
+    im.addEventListener("click", function (e) { if (swiped) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
     img.appendChild(prev); img.appendChild(next); img.appendChild(dots);
     img.classList.add("has-slides");
     show(0);
