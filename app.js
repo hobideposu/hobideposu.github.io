@@ -686,10 +686,10 @@
       ["Gold", "linear-gradient(135deg,#F1D9A6,#B8925A)", "foto/yay-halka-gold.jpg"],
       ["Gümüş", "linear-gradient(135deg,#F2F3F5,#A9ADB3)", "foto/yay-halka-gumus.jpg"] ] },
     { ad: "Tığ Seti", kategori: "Hobi Malzemeleri", foto: "foto/tig-seti-1.jpg", fotolar: ["foto/tig-seti-1.jpg", "foto/tig-seti-2.jpg"] },
-    { ad: "Akrilik Sap", kategori: "Çanta Malzemeleri", foto: "foto/akrilik-sap-hepsi.jpg", renkler: [
+    { ad: "Akrilik Sap", goster: "Akrilik Çanta Sapı", kategori: "Çanta Malzemeleri", foto: "foto/akrilik-sap-hepsi.jpg", renkler: [
       ["Kehribar", "linear-gradient(135deg,#F0A040,#8E2A12 60%,#3A0E06)", "foto/akrilik-sap-kehribar.jpg"],
       ["Siyah Beyaz", "linear-gradient(135deg,#F2F3F5 50%,#151515 50%)", "foto/akrilik-sap-siyah-beyaz.jpg"] ] },
-    { ad: "Akrilik Çanta Sapı", diger: ["Bambu Görünümlü Akrilik Çanta Sapı"], kategori: "Çanta Malzemeleri", foto: "foto/bambu-sap-hepsi.jpg", renkler: [
+    { ad: "Bambu Görünümlü Akrilik Çanta Sapı", goster: "Akrilik Çanta Sapı", kategori: "Çanta Malzemeleri", foto: "foto/bambu-sap-hepsi.jpg", renkler: [
       ["Kaplumbağa Desen", "linear-gradient(135deg,#C9822B,#5B220C 60%,#2E1208)", "foto/bambu-sap-kaplumbaga.jpg"],
       ["Krem", "#EFE6D2", "foto/bambu-sap-krem.jpg"],
       ["Hardal", "#D9A21B", "foto/bambu-sap-hardal.jpg"] ] },
@@ -698,11 +698,18 @@
   ];
   function ekUrunler(d) {
     var list = d.Urunler = d.Urunler || [];
+    var sheet = list.slice(), used = [];
     EK_URUNLER.forEach(function (e) {
+      // ad = tablodaki adı (eşleştirme için), goster = sitede görünen ad (varsa)
       var names = [e.ad].concat(e.diger || []).map(norm);
-      var f = list.filter(function (p) { return names.indexOf(norm(p.ad)) > -1; })[0];
-      if (!f) { var n = Object.assign({ aciklama: "", fiyat: "", stok: "evet", yeni: "evet" }, e); delete n.diger; list.push(n); }
-      else {
+      var f = sheet.filter(function (p) { return used.indexOf(p) < 0 && names.indexOf(norm(p.ad)) > -1; })[0];
+      if (!f) {
+        var n = Object.assign({ aciklama: "", fiyat: "", stok: "evet", yeni: "evet" }, e);
+        if (e.goster) n.ad = e.goster;
+        delete n.diger; delete n.goster; list.push(n);
+      } else {
+        used.push(f);
+        if (e.goster) f.ad = e.goster;
         if (!String(f.foto || "").trim()) f.foto = e.foto;
         if (e.renkler && !f.renkler) f.renkler = e.renkler;
         if (e.fotolar && !f.fotolar) f.fotolar = e.fotolar;
