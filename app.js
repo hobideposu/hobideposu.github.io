@@ -253,17 +253,53 @@
     list.forEach(function (p) { box.appendChild(makeCard(p)); });
   }
   // Ürün fotoğrafına tıklayınca büyük göster
+  // Büyüteç: fotoğrafın istenen yerini daha da yakınlaştırır (fare ile gezdirme, telefonda basılı tutup kaydırma)
+  function setupLoupe(box) {
+    var img = box.querySelector(".zoom-wrap img"), lens = box.querySelector(".loupe"), Z = 2.5;
+    function show(e, touch) {
+      var r = img.getBoundingClientRect();
+      var x = e.clientX - r.left, y = e.clientY - r.top;
+      if (x < 0 || y < 0 || x > r.width || y > r.height) { lens.classList.remove("on"); return; }
+      var size = lens.offsetWidth || 180;
+      var ly = touch ? y - size * 0.75 : y; // telefonda parmağın üstünde dursun
+      lens.style.left = (x - size / 2) + "px"; lens.style.top = (ly - size / 2) + "px";
+      lens.style.backgroundSize = (r.width * Z) + "px " + (r.height * Z) + "px";
+      lens.style.backgroundPosition = (size / 2 - x * Z) + "px " + (size / 2 - y * Z) + "px";
+      lens.classList.add("on");
+    }
+    function hide() { lens.classList.remove("on"); }
+    img.addEventListener("pointermove", function (e) {
+      if (e.pointerType === "mouse" || e.buttons || e.pressure) show(e, e.pointerType !== "mouse");
+    });
+    img.addEventListener("pointerdown", function (e) {
+      if (e.pointerType !== "mouse") { try { img.setPointerCapture(e.pointerId); } catch (x) {} show(e, true); }
+    });
+    img.addEventListener("pointerup", function (e) { if (e.pointerType !== "mouse") hide(); });
+    img.addEventListener("pointercancel", hide);
+    img.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") hide(); });
+    img.addEventListener("wheel", function (e) {
+      e.preventDefault();
+      Z = Math.min(5, Math.max(1.5, Z + (e.deltaY < 0 ? 0.5 : -0.5)));
+      show(e, false);
+    }, { passive: false });
+    img.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  }
   function openZoom(src, title) {
     var box = document.getElementById("zoomBox");
     if (!box) {
       box = el("div", "zoom-box"); box.id = "zoomBox";
-      box.innerHTML = '<button class="zoom-close" aria-label="Kapat">×</button><figure><img alt=""><figcaption></figcaption></figure>';
+      box.innerHTML = '<button class="zoom-close" aria-label="Kapat">×</button><figure><div class="zoom-wrap"><img alt=""><div class="loupe" aria-hidden="true"></div></div><figcaption></figcaption><p class="zoom-hint"></p></figure>';
       box.onclick = function (e) { if (e.target.tagName !== "IMG") closeZoom(); };
+      setupLoupe(box);
       document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeZoom(); });
       document.body.appendChild(box);
     }
     box.querySelector("img").src = src; box.querySelector("img").alt = title;
     box.querySelector("figcaption").textContent = title;
+    box.querySelector(".loupe").style.backgroundImage = "url('" + src + "')";
+    box.querySelector(".zoom-hint").textContent = window.matchMedia("(hover: hover)").matches
+      ? "🔍 Büyüteç: fareyi fotoğrafın üzerinde gezdirin, tekerlekle daha da yakınlaştırın"
+      : "🔍 Büyüteç: parmağınızı fotoğrafa basılı tutup gezdirin";
     box.classList.add("open"); document.body.style.overflow = "hidden";
   }
   function closeZoom() {
