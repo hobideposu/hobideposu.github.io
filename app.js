@@ -518,7 +518,7 @@
       ["Gold", "linear-gradient(135deg,#F1D9A6,#B8925A)", "foto/yay-halka-gold.jpg"],
       ["Gümüş", "linear-gradient(135deg,#F2F3F5,#A9ADB3)", "foto/yay-halka-gumus.jpg"] ] },
     { ad: "Tığ Seti", kategori: "Hobi Malzemeleri", foto: "foto/tig-seti-1.jpg", fotolar: ["foto/tig-seti-1.jpg", "foto/tig-seti-2.jpg"] },
-    { ad: "Bambu Görünümlü Akrilik Çanta Sapı", kategori: "Çanta Malzemeleri", foto: "foto/bambu-sap-kaplumbaga.jpg", renkler: [
+    { ad: "Bambu Görünümlü Akrilik Çanta Sapı", kategori: "Çanta Malzemeleri", foto: "foto/bambu-sap-hepsi.jpg", renkler: [
       ["Kaplumbağa Desen", "linear-gradient(135deg,#C9822B,#5B220C 60%,#2E1208)", "foto/bambu-sap-kaplumbaga.jpg"],
       ["Krem", "#EFE6D2", "foto/bambu-sap-krem.jpg"],
       ["Hardal", "#D9A21B", "foto/bambu-sap-hardal.jpg"] ] },
