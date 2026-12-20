@@ -230,17 +230,24 @@
       box.appendChild(b);
     });
   }
+  // Arama: her aranan kelime, üründeki bir kelimenin BAŞINA uymalı ("ip" → "ipler" evet, "klips" hayır)
+  function fits(p, q) {
+    var words = norm([p.ad, p.aciklama, p.kategori, (p.renkler || []).map(function (r) { return r[0]; }).join(" ")].join(" "))
+      .split(/[^a-z0-9]+/).filter(Boolean);
+    return norm(q).split(/[^a-z0-9]+/).filter(Boolean).every(function (w) {
+      return words.some(function (h) { return h.indexOf(w) === 0; });
+    });
+  }
   function renderProducts(products) {
     var box = $("products"); box.textContent = "";
     var q = norm(state.query);
     var list = products.filter(function (p) {
       if (state.filter !== "Tümü" && p.kategori !== state.filter) return false;
       if (!q) return true;
-      var hay = norm([p.ad, p.aciklama, p.kategori, (p.renkler || []).map(function (r) { return r[0]; }).join(" ")].join(" "));
-      return q.split(/\s+/).every(function (w) { return hay.indexOf(w) > -1; });
+      return fits(p, q);
     });
     if (!list.length) {
-      box.appendChild(el("p", "empty", products.length ? "Aradığın ürünü bulamadık. Bize yaz, hemen yardımcı olalım!" : "Ürünler yakında burada!"));
+      box.appendChild(el("p", "empty", products.length ? "Aradığın ürünü bulamadık. Bize WhatsApp'tan yaz, hemen yardımcı olalım!" : "Ürünler yakında burada!"));
       return;
     }
     list.forEach(function (p) { box.appendChild(makeCard(p)); });
@@ -709,11 +716,7 @@
   var findList = $("findList"), searchBox = $("search");
   function matches(q) {
     q = norm(q); if (!q || !state.data) return [];
-    var words = q.split(/\s+/);
-    return (state.data.Urunler || []).filter(function (p) {
-      var hay = norm([p.ad, p.aciklama, p.kategori, (p.renkler || []).map(function (r) { return r[0]; }).join(" ")].join(" "));
-      return words.every(function (w) { return hay.indexOf(w) > -1; });
-    });
+    return (state.data.Urunler || []).filter(function (p) { return fits(p, q); });
   }
   function closeFind() { findList.hidden = true; searchBox.setAttribute("aria-expanded", "false"); }
   function showResults(q) {
