@@ -647,7 +647,7 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closePanel(); });
   window.addEventListener("hashchange", closePanel);
 
-  var VIEWS = ["siparis", "sss", "hakkimizda"];
+  var VIEWS = ["siparis", "hakkimizda"];
   function route(scroll) {
     var h = decodeURIComponent(location.hash.replace(/^#/, ""));
     var view = "home", cat = null;
