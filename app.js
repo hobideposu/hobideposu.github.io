@@ -255,7 +255,7 @@
   // Ürün fotoğrafına tıklayınca büyük göster
   // Büyüteç: fotoğrafın istenen yerini daha da yakınlaştırır (fare ile gezdirme, telefonda basılı tutup kaydırma)
   function setupLoupe(box) {
-    var img = box.querySelector(".zoom-wrap img"), lens = box.querySelector(".loupe"), Z = 1.6;
+    var img = box.querySelector(".zoom-wrap img"), lens = box.querySelector(".loupe"), Z = 1.4;
     // Bilgisayar: fareyle gezdirilen hafif büyüteç (tekerlekle biraz artırılabilir)
     function show(e) {
       var r = img.getBoundingClientRect();
@@ -272,7 +272,7 @@
     img.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") hide(); });
     img.addEventListener("wheel", function (e) {
       e.preventDefault();
-      Z = Math.min(3, Math.max(1.25, Z + (e.deltaY < 0 ? 0.25 : -0.25)));
+      Z = Math.min(2, Math.max(1.2, Z + (e.deltaY < 0 ? 0.2 : -0.2)));
       show(e);
     }, { passive: false });
 
@@ -358,7 +358,7 @@
     box.querySelector("figcaption").textContent = title;
     box.querySelector(".loupe").style.backgroundImage = "url('" + hd + "')";
     box.querySelector(".zoom-hint").textContent = window.matchMedia("(hover: hover)").matches
-      ? "🔍 Fareyi fotoğrafın üzerinde gezdirin, büyüteçle yakından bakın"
+      ? "🔍 Fareyi fotoğrafın üzerinde gezdirerek yakından bakın"
       : "🔍 İki parmağınızla yakınlaştırın, çift dokunarak yaklaşın";
     box.classList.add("open"); document.body.style.overflow = "hidden";
   }
