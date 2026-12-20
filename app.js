@@ -407,7 +407,51 @@
     document.addEventListener("click", function (e) { if (!list.hidden && !wrap.contains(e.target)) toggle(false); });
     wrap.addEventListener("keydown", function (e) { if (e.key === "Escape") { toggle(false); btn.focus(); } });
     wrap.appendChild(btn); wrap.appendChild(list);
+    // fotoğraf kaydırılınca seçili rengi güncellemek için
+    wrap.select = function (r) {
+      var opts = list.querySelectorAll(".color-opt");
+      choose(r, r ? opts[p.renkler.indexOf(r) + 1] : all);
+    };
     return wrap;
+  }
+  // Kart fotoğrafını parmakla kaydırma / oklarla değiştirme
+  function addSlider(img, im, slides, onSlide) {
+    var cur = 0;
+    var prev = el("button", "slide-arrow prev"), next = el("button", "slide-arrow next");
+    prev.type = next.type = "button";
+    prev.setAttribute("aria-label", "Önceki fotoğraf"); next.setAttribute("aria-label", "Sonraki fotoğraf");
+    prev.innerHTML = '<svg viewBox="0 0 10 16" aria-hidden="true"><path d="M8 2L2 8l6 6"/></svg>';
+    next.innerHTML = '<svg viewBox="0 0 10 16" aria-hidden="true"><path d="M2 2l6 6-6 6"/></svg>';
+    var dots = el("div", "slide-dots");
+    slides.forEach(function (sl, i) {
+      var d = el("button", "slide-dot"); d.type = "button"; d.setAttribute("aria-label", (i + 1) + ". fotoğraf");
+      d.onclick = function (e) { e.stopPropagation(); go(i, true); };
+      dots.appendChild(d);
+    });
+    function show(i) {
+      cur = i;
+      dots.querySelectorAll(".slide-dot").forEach(function (d, k) { d.classList.toggle("is-on", k === i); });
+    }
+    function go(i, fromUser) {
+      i = (i + slides.length) % slides.length;
+      show(i);
+      im.classList.remove("slide-in"); void im.offsetWidth; im.classList.add("slide-in");
+      if (fromUser) onSlide(slides[i], i);
+    }
+    prev.onclick = function (e) { e.stopPropagation(); go(cur - 1, true); };
+    next.onclick = function (e) { e.stopPropagation(); go(cur + 1, true); };
+    var sx = null, sy = 0, swiped = false;
+    im.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; swiped = false; }, { passive: true });
+    im.addEventListener("touchend", function (e) {
+      if (sx === null) return;
+      var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) { swiped = true; go(cur + (dx < 0 ? 1 : -1), true); }
+    });
+    im.addEventListener("click", function (e) { if (swiped) { e.stopImmediatePropagation(); swiped = false; } }, true);
+    img.appendChild(prev); img.appendChild(next); img.appendChild(dots);
+    img.classList.add("has-slides");
+    show(0);
+    return { set: function (i) { if (i > -1 && i !== cur) go(i, false); } };
   }
   function makeCard(p) {
     {
@@ -452,13 +496,21 @@
         var one = el("div", "color-one"), sw1 = el("span", "sw"); sw1.style.background = picked[1];
         one.appendChild(sw1); one.appendChild(el("span", null, "Renk: " + picked[0]));
         body.appendChild(one);
-      } else if (p.renkler && p.renkler.length) body.appendChild(colorPicker(p, card, function (r) {
-        picked = r;
-        var im2 = img.querySelector("img");
-        if (im2 && (!r || r[2])) im2.src = photoUrl(r ? r[2] : p.foto);
-        if (im2) { im2.alt = (p.ad || "") + (r ? " – " + r[0] : ""); }
-        setOrder();
-      }));
+      } else if (p.renkler && p.renkler.length) {
+        var slider = null;
+        var picker = colorPicker(p, card, function (r) {
+          picked = r;
+          var im2 = img.querySelector("img");
+          if (im2 && (!r || r[2])) im2.src = photoUrl(r ? r[2] : p.foto);
+          if (im2) { im2.alt = (p.ad || "") + (r ? " – " + r[0] : ""); }
+          if (slider) slider.set(r ? slides.indexOf(r) : 0);
+          setOrder();
+        });
+        body.appendChild(picker);
+        var slides = [null].concat(p.renkler.filter(function (r) { return r[2]; }));
+        var im3 = img.querySelector("img");
+        if (im3 && slides.length > 1) slider = addSlider(img, im3, slides, function (r) { picker.select(r); });
+      }
       var foot = el("div", "card-foot");
       var pt = priceText(p.fiyat);
       if (pt) foot.appendChild(el("span", "price", pt));
