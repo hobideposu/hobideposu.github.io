@@ -204,7 +204,7 @@
   function photoUrl(v) {
     v = String(v || "").trim(); if (!v) return "";
     var m = v.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?.*id=)([\w-]+)/);
-    if (m) return "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w1000";
+    if (m) return "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w1200";
     if (/^https:\/\//i.test(v)) return v;
     if (!/[:\\]/.test(v) && !/^\/\//.test(v)) return v; // site klasöründeki dosya, ör. foto/zincir.jpg
     return "";
@@ -340,7 +340,10 @@
     box.resetZoom = function () { pts = {}; sc = 1; tx = ty = 0; apply(false); hide(); };
   }
   // Büyük görünüm için yüksek çözünürlüklü kopya (foto/hd/), yoksa normal fotoğraf
-  function hdSrc(src) { return /\/foto\/(?!hd\/)[^/]+\.jpg/.test(src) ? src.replace("/foto/", "/foto/hd/") : src; }
+  function hdSrc(src) {
+    if (/drive\.google\.com\/thumbnail\?/.test(src)) return src.replace(/sz=w\d+/, "sz=w2400");
+    return /\/foto\/(?!hd\/)[^/]+\.jpg/.test(src) ? src.replace("/foto/", "/foto/hd/") : src;
+  }
   function openZoom(src, title) {
     var box = document.getElementById("zoomBox");
     if (!box) {
@@ -716,6 +719,72 @@
     { ad: "Bambu Görünümlü Çanta Sapı – İnce Halka", kategori: "Çanta Malzemeleri", foto: "foto/bambu-sap-ince-halka.jpg" },
     { ad: "Bambu Görünümlü Çanta Sapı – Örgü Model", kategori: "Çanta Malzemeleri", foto: "foto/bambu-sap-orgu.jpg" }
   ];
+  // Tablodan renkli ürün: aynı "ad" ile birden çok satır, her satırın "renk" sütunu dolu.
+  // "renk" boş satır = ürünün ana satırı (toplu fotoğraf, fiyat, açıklama).
+  // "renk" dolu satır = o rengin seçeneği (kendi fotoğrafı varsa renk seçilince o görünür).
+  var RENK_KODLARI = {
+    "gold": "linear-gradient(135deg,#F1D9A6,#B8925A)", "altin": "linear-gradient(135deg,#F1D9A6,#B8925A)",
+    "gumus": "linear-gradient(135deg,#F2F3F5,#A9ADB3)", "antrasit": "linear-gradient(135deg,#7A7D83,#35373B)",
+    "bronz": "linear-gradient(135deg,#D9A066,#7A4A22)", "rose": "linear-gradient(135deg,#F3C6B8,#B7746A)",
+    "siyah": "#151515", "beyaz": "#FFFFFF", "krem": "#EFE6D2", "ekru": "#EFE6D2", "bej": "#E3C9A3",
+    "gri": "#8A8682", "fume": "#5B5A58", "kahverengi": "#5A2E1A", "kahve": "#5A2E1A", "taba": "#C1652A",
+    "camel": "#C19A6B", "vizon": "#A8927E", "kirmizi": "#D7263D", "bordo": "#5E1F1C", "pembe": "#E8336B",
+    "pudra": "#F6B9A8", "fusya": "#D1258A", "mor": "#6A2DBF", "lila": "#B79AD8", "leylak": "#B79AD8",
+    "mavi": "#2F6FD6", "acik mavi": "#4FC3E8", "bebe mavisi": "#A8D8F0", "koyu mavi": "#1F4FB8",
+    "lacivert": "#1B2A5A", "turkuaz": "#1FB5B0", "yesil": "#2E9B4F", "acik yesil": "#8ED081",
+    "koyu yesil": "#1F5B33", "mint": "#A8E6CF", "haki": "#5E6340", "zeytin": "#6B6B2A", "sari": "#E9C21F",
+    "hardal": "#D9A21B", "turuncu": "#F07B1F", "somon": "#F59A80", "mercan": "#F26B5B",
+    "inci": "#F4EEDF", "seffaf": "linear-gradient(135deg,#FFFFFF,#DDE6EA)", "kehribar": "linear-gradient(135deg,#F0A040,#8E2A12 60%,#3A0E06)"
+  };
+  function renkKodu(ad) {
+    var n = norm(ad);
+    if (RENK_KODLARI[n]) return RENK_KODLARI[n];
+    // "Açık Pembe", "Gold Kaplama" gibi: içindeki bilinen renk adını kullan
+    var keys = Object.keys(RENK_KODLARI).sort(function (a, b) { return b.length - a.length; });
+    for (var i = 0; i < keys.length; i++) if ((" " + n + " ").indexOf(" " + keys[i] + " ") > -1) return RENK_KODLARI[keys[i]];
+    return "conic-gradient(#E8336B,#E9C21F,#2E9B4F,#2F6FD6,#6A2DBF,#E8336B)";
+  }
+  function tablodanRenkler(d) {
+    var rows = d.Urunler || [];
+    var colored = {};
+    rows.forEach(function (r) { if (String(r.renk || "").trim() && String(r.ad || "").trim()) colored[norm(r.ad)] = true; });
+    if (!Object.keys(colored).length) return;
+    var out = [], groups = {};
+    rows.forEach(function (r) {
+      var key = norm(r.ad);
+      if (!colored[key]) { out.push(r); return; }
+      var g = groups[key];
+      if (!g) {
+        g = groups[key] = Object.assign({}, r, { renkler: [] });
+        g.foto = ""; g.fiyat = ""; g.aciklama = ""; g.stok = "";
+        delete g.renk; out.push(g);
+      }
+      var renk = String(r.renk || "").trim();
+      ["kategori", "fiyat", "aciklama"].forEach(function (k) {
+        // ana satırdaki bilgi önce gelir; yoksa ilk dolu renk satırınınki
+        if (String(r[k] || "").trim() && (!renk || !String(g[k] || "").trim())) g[k] = r[k];
+      });
+      if (!renk) {
+        if (String(r.foto || "").trim()) g.foto = r.foto;
+        g.stok = r.stok;
+        return;
+      }
+      if (no(r.stok)) return; // stokta olmayan renk listede görünmez
+      var c = [renk, renkKodu(renk)];
+      if (String(r.foto || "").trim()) c.push(r.foto);
+      g.renkler.push(c);
+    });
+    Object.keys(groups).forEach(function (k) {
+      var g = groups[k];
+      if (!String(g.foto || "").trim()) {
+        var first = g.renkler.filter(function (c) { return c[2]; })[0];
+        if (first) g.foto = first[2];
+      }
+      if (!String(g.stok || "").trim()) g.stok = g.renkler.length ? "evet" : "hayır";
+      if (!g.renkler.length) delete g.renkler;
+    });
+    d.Urunler = out;
+  }
   function ekUrunler(d) {
     var list = d.Urunler = d.Urunler || [];
     var sheet = list.slice(), used = [], shared = [];
@@ -908,6 +977,7 @@
   }
 
   function render(d) {
+    tablodanRenkler(d);
     ekUrunler(d);
     // Fotoğrafı olmayan ürünler sitede gösterilmez (tabloda kalır, fotoğrafı eklenince görünür)
     d = Object.assign({}, d, { Urunler: (d.Urunler || []).filter(function (p) { return photoUrl(p.foto); }) });
