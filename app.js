@@ -734,6 +734,7 @@
     "lacivert": "#1B2A5A", "turkuaz": "#1FB5B0", "yesil": "#2E9B4F", "acik yesil": "#8ED081",
     "koyu yesil": "#1F5B33", "mint": "#A8E6CF", "haki": "#5E6340", "zeytin": "#6B6B2A", "sari": "#E9C21F",
     "hardal": "#D9A21B", "turuncu": "#F07B1F", "somon": "#F59A80", "mercan": "#F26B5B",
+    "kaplumbaga desen": "linear-gradient(135deg,#C9822B,#5B220C 60%,#2E1208)", "siyah beyaz": "linear-gradient(135deg,#F2F3F5 50%,#151515 50%)",
     "inci": "#F4EEDF", "seffaf": "linear-gradient(135deg,#FFFFFF,#DDE6EA)", "kehribar": "linear-gradient(135deg,#F0A040,#8E2A12 60%,#3A0E06)"
   };
   function renkKodu(ad) {
@@ -746,12 +747,18 @@
   }
   function tablodanRenkler(d) {
     var rows = d.Urunler || [];
-    var colored = {};
-    rows.forEach(function (r) { if (String(r.renk || "").trim() && String(r.ad || "").trim()) colored[norm(r.ad)] = true; });
+    var colored = {}, ids = {};
+    // Panelden gelen satırlarda "id" vardır: aynı adlı iki ayrı ürün birbirine karışmaz.
+    rows.forEach(function (r) { var n = norm(r.ad); if (n && r.id && !ids[n]) ids[n] = r.id; });
+    function rowKey(r) { return "#" + (r.id || ids[norm(r.ad)] || norm(r.ad)); }
+    rows.forEach(function (r) {
+      if (typeof r.fotolar === "string") r.fotolar = r.fotolar.split(/\s+/).filter(Boolean); // ek fotoğraflar, boşlukla ayrılır
+      if (String(r.renk || "").trim() && String(r.ad || "").trim()) colored[rowKey(r)] = true;
+    });
     if (!Object.keys(colored).length) return;
     var out = [], groups = {};
     rows.forEach(function (r) {
-      var key = norm(r.ad);
+      var key = rowKey(r);
       if (!colored[key]) { out.push(r); return; }
       var g = groups[key];
       if (!g) {
@@ -766,7 +773,7 @@
       });
       if (!renk) {
         if (String(r.foto || "").trim()) g.foto = r.foto;
-        g.stok = r.stok;
+        g.stok = r.stok; g.fotolar = r.fotolar;
         return;
       }
       if (no(r.stok)) return; // stokta olmayan renk listede görünmez
@@ -786,6 +793,8 @@
     d.Urunler = out;
   }
   function ekUrunler(d) {
+    // Yönetim paneli kurulunca bütün ürünler tablodadır; buradaki liste artık kullanılmaz.
+    if (yes(settings(d).panel)) return;
     var list = d.Urunler = d.Urunler || [];
     var sheet = list.slice(), used = [], shared = [];
     EK_URUNLER.forEach(function (e) {

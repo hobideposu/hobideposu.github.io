@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Hobi Deposu paneli</title>
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://drive.google.com https://*.googleusercontent.com; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="../favicon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="stil.css?v=1">
+</head>
+<body>
+
+<main id="giris" hidden>
+  <form id="girisForm">
+    <img src="../logo.png" alt="Hobi Deposu" width="132" height="132">
+    <h1>Dükkânına hoş geldin</h1>
+    <label for="sifre">Şifre</label>
+    <input id="sifre" type="password" autocomplete="off" aria-describedby="sifreNot">
+    <p class="hata" id="girisHata" role="alert"></p>
+    <button class="ana">Giriş yap</button>
+    <button type="button" class="yazili" id="kurAc" data-is="kurAc" hidden>Şifremi unuttum ya da kurulum kodum var</button>
+    <p id="sifreNot">Bu bir deneme. Şifre: <b>deneme</b></p>
+  </form>
+  <form id="kurForm" hidden>
+    <h1>Şifreni belirle</h1>
+    <p class="not">Kurulum kodu, Google’daki kurulum sayfasında “kurulum” çalıştırılınca çıkar.</p>
+    <label for="kod">Kurulum kodu</label>
+    <input id="kod" inputmode="numeric" autocomplete="off">
+    <label for="yeniSifre">Yeni şifre</label>
+    <input id="yeniSifre" type="password" autocomplete="new-password">
+    <label for="yeniSifre2">Yeni şifre, bir daha</label>
+    <input id="yeniSifre2" type="password" autocomplete="new-password">
+    <p class="hata" id="kurHata" role="alert"></p>
+    <button class="ana">Şifreyi kaydet</button>
+    <button type="button" class="yazili" data-is="kurKapat">Girişe dön</button>
+  </form>
+</main>
+<p id="yukleniyor" hidden>Panel açılıyor</p>
+
+<div id="panel" hidden>
+  <p id="denemeSerit">Deneme paneli. Buradaki değişiklikler gerçek sitene gitmez.</p>
+  <header>
+    <img src="../logo.png" alt="" width="44" height="44">
+    <strong>Hobi Deposu</strong>
+    <nav id="sekmeler" aria-label="Bölümler">
+      <a href="#urunler">Ürünler</a>
+      <a href="#yayin">Yayın</a>
+      <a href="#vitrin">Vitrin</a>
+      <a href="#dukkan">Dükkân</a>
+    </nav>
+  </header>
+  <main id="ekran"></main>
+</div>
+
+<dialog id="onay">
+  <h2 id="onayBaslik"></h2>
+  <p id="onayYazi"></p>
+  <div class="ikili">
+    <button type="button" class="ikinci" id="onayHayir">Vazgeç</button>
+    <button type="button" class="sil" id="onayEvet"></button>
+  </div>
+</dialog>
+<div id="bildirim" role="status"><span></span><button type="button" hidden>Geri al</button></div>
+<input id="dosya" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+
+<script src="ayar.js?v=1"></script>
+<script src="hazir.js?v=1"></script>
+<script src="panel.js?v=1"></script>
+</body>
+</html>
