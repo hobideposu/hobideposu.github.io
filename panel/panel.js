@@ -141,14 +141,28 @@ function sor(baslik, yazi, evet, yap) {
 }
 
 /* ---------- fotoğraf ---------- */
-let fotoHedef = null;
-function fotoSec(hedef) { fotoHedef = hedef; $("dosya").value = ""; $("dosya").click(); }
+// Seçme düğmesi, kutunun üstünü kaplayan gerçek dosya alanıdır: iPhone, kodla açılan gizli alanı her zaman açmıyor.
+const fotoAlani = (id, hedef, etiket) => `<input type="file" accept="image/*" id="${id}" data-foto-hedef="${hedef}" aria-label="${esc(etiket)}">`;
+function resimYukle(adres) {
+  return new Promise((tamam, olmadi) => {
+    const im = new Image();
+    im.onload = () => tamam(im);
+    im.onerror = () => olmadi(new Error("resim açılamadı"));
+    im.src = adres;
+  });
+}
+function dosyaOku(dosya) {
+  return new Promise((tamam, olmadi) => {
+    const o = new FileReader();
+    o.onload = () => tamam(o.result);
+    o.onerror = () => olmadi(o.error);
+    o.readAsDataURL(dosya);
+  });
+}
 async function kucult(dosya) {
   const url = URL.createObjectURL(dosya);
   try {
-    const im = new Image();
-    im.src = url;
-    await im.decode();
+    const im = await resimYukle(url).catch(async () => resimYukle(await dosyaOku(dosya)));
     const o = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight));
     const c = document.createElement("canvas");
     c.width = Math.round(im.naturalWidth * o);
@@ -157,21 +171,31 @@ async function kucult(dosya) {
     x.fillStyle = "#fff";
     x.fillRect(0, 0, c.width, c.height);
     x.drawImage(im, 0, 0, c.width, c.height);
-    return c.toDataURL("image/jpeg", .82);
+    const foto = c.toDataURL("image/jpeg", .82);
+    if (!foto.startsWith("data:image/jpeg")) throw new Error("resim küçültülemedi");
+    return foto;
   } finally { URL.revokeObjectURL(url); }
 }
-$("dosya").onchange = async e => {
-  const d = e.target.files[0], hedef = fotoHedef, t = taslak;
+document.addEventListener("change", async e => {
+  const hedef = e.target.dataset.fotoHedef, d = hedef && e.target.files[0], t = taslak;
   if (!d || !t) return;
+  const hata = hedef === "ana" ? "fotoHata" : "renkHata";
+  $(hata).textContent = "";
+  e.target.parentNode.classList.add("hazirlaniyor");
   try {
     const foto = await kucult(d);
     if (hedef === "ana") t.foto = foto;
-    else { const r = t.renkler.find(r => r.no === hedef); if (r) r.foto = foto; }
+    else { const r = t.renkler.find(r => r.no === Number(hedef)); if (r) r.foto = foto; }
     if (t !== taslak) return;
     taslakDegisti();
     if (sayfa() === "duzenle") formCiz();
-  } catch { bildir("Bu fotoğraf açılamadı. JPG ya da PNG bir fotoğraf seç."); }
-};
+  } catch (h) {
+    console.error(h);
+    if (t !== taslak || sayfa() !== "duzenle") return;
+    formCiz();
+    $(hata).textContent = `Bu fotoğraf açılamadı (${d.type || "türü belli değil"}). Başka bir fotoğraf dene.`;
+  }
+});
 
 /* ---------- ürün listesi ---------- */
 function listeEkrani() {
@@ -230,9 +254,9 @@ function formCiz() {
   <form id="form" novalidate>
     <h1>${t.id ? "Ürünü düzenle" : "Yeni ürün"}</h1>
     <div class="alan">
-      <button type="button" id="anaFoto" class="${t.foto ? "dolu" : ""}" data-is="anaFoto" aria-label="${t.foto ? "Fotoğrafı değiştir" : "Fotoğraf ekle"}">
-        ${t.foto ? `<img src="${esc(goster(t.foto))}" alt="">` : `<span>Fotoğraf ekle<small>Telefonundan seç ya da çek</small></span>`}</button>
-      ${t.foto ? `<div><button type="button" class="yazili" data-is="anaFoto">Fotoğrafı değiştir</button></div>` : ""}
+      <div id="anaFoto" class="fotoSec ${t.foto ? "dolu" : ""}">
+        ${t.foto ? `<img src="${esc(goster(t.foto))}" alt="">` : `<span>Fotoğraf ekle<small>Telefonundan seç ya da çek</small></span>`}${fotoAlani("anaFotoSec", "ana", t.foto ? "Fotoğrafı değiştir" : "Fotoğraf ekle")}</div>
+      ${t.foto ? `<p class="not">Değiştirmek için fotoğrafa dokun.</p>` : ""}
       <p class="hata" id="fotoHata" role="alert"></p>
     </div>
     <div class="alan"><label for="ad">Ürün adı</label>
@@ -248,7 +272,7 @@ function formCiz() {
     <div class="alan"><h2>Renkler</h2><p class="not">Tek renkse boş bırak. Renk fotoğrafı eklersen müşteri o rengi seçince fotoğraf değişir.</p>
       <div id="renkler">${t.renkler.map(r => `
         <div class="renk" data-no="${r.no}">
-          <button type="button" class="renkFoto" data-is="renkFoto" aria-label="${esc(r.ad || "Renk")} fotoğrafı">${r.foto ? `<img src="${esc(goster(r.foto))}" alt="">` : "Fotoğraf ekle"}</button>
+          <div class="renkFoto fotoSec">${r.foto ? `<img src="${esc(goster(r.foto))}" alt="">` : "Fotoğraf ekle"}${fotoAlani("renkFoto" + r.no, r.no, (r.ad || "Renk") + " fotoğrafı")}</div>
           <div class="renkAd"><i style="background:${esc(renkKodu(r.ad))}"></i><input id="renk${r.no}" data-renkad value="${esc(r.ad)}" maxlength="30" autocomplete="off" placeholder="Renk adı" aria-label="Renk adı"></div>
           <label class="anahtar"><input type="checkbox" data-renkstok ${r.stok ? "checked" : ""}><span>${r.stok ? "Stokta" : "Tükendi"}</span></label>
           <button type="button" class="yazili" data-is="renkSil">Bu rengi kaldır</button>
@@ -265,6 +289,7 @@ function formCiz() {
 }
 function formOku(e) {
   const t = taslak, h = e.target;
+  if (h.type === "file") return;
   if (h.id === "ad" || h.id === "fiyat" || h.id === "aciklama") t[h.id] = h.value;
   if (h.id === "kat") {
     t.yeniKategori = h.value === "+";
@@ -288,7 +313,7 @@ async function kaydet() {
   const ad = t.ad.trim(), kat = t.kategori.trim(), n = fiyatSayi(t.fiyat);
   const dolu = t.renkler.filter(r => r.ad.trim() || r.foto);
   const adlar = dolu.map(r => norm(r.ad));
-  hata("fotoHata", "anaFoto", t.foto || dolu.some(r => r.foto) ? "" : "Bir fotoğraf ekle. Fotoğrafsız ürün sitede görünmez.");
+  hata("fotoHata", "anaFotoSec", t.foto || dolu.some(r => r.foto) ? "" : "Bir fotoğraf ekle. Fotoğrafsız ürün sitede görünmez.");
   hata("adHata", "ad", !ad ? "Ürünün adını yaz." :
     (!eski || norm(eski.ad) !== norm(ad)) && urunler.some(p => p.id !== t.id && norm(p.ad) === norm(ad)) ? "Bu adda bir ürün zaten var. Farklı bir ad yaz." : "");
   hata("fiyatHata", "fiyat", n === null ? "Fiyatı yaz." : Number.isNaN(n) ? "Fiyatı sadece rakamla yaz. Örneğin 40 ya da 7,50" : "");
@@ -495,8 +520,6 @@ const ISLER = {
   vazgec: () => taslakBirak(() => git("urunler")),
   kategori: d => { kategori = d.k; listeCiz(); },
   vitrinKat: d => { vitrinKat = d.k; vitrinEkrani(); },
-  anaFoto: () => fotoSec("ana"),
-  renkFoto: (d, b) => fotoSec(Number(b.closest(".renk").dataset.no)),
   renkEkle: () => { taslak.renkler.push({ no: ++renkNo, ad: "", foto: "", stok: true }); taslakDegisti(); formCiz(); $("renk" + renkNo).focus(); },
   renkSil: (d, b) => { const no = Number(b.closest(".renk").dataset.no); taslak.renkler = taslak.renkler.filter(r => r.no !== no); taslakDegisti(); formCiz(); },
   urunSil,
