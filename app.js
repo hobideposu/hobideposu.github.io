@@ -582,11 +582,44 @@
     $("yeniler").hidden = !cfg.YENI_GELENLER || !list.length;
     list.forEach(function (p) { box.appendChild(makeCard(p)); });
   }
-  // Ana sayfa: büyük ürün vitrini
+  // Dikey ya da kare fotoğrafta ürün, etrafındaki beyaz boşluk yüzünden küçücük kalmasın:
+  // ürünün fotoğraftaki yerini bulup vitrini dolduracak kadar büyütür.
+  // Yer bulunamazsa (ör. arka plan beyaz değilse) fotoğraf bütün hâliyle kalır.
+  function fitPhoto(im, v) {
+    var m = String(v || "").match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?.*id=)([\w-]+)/);
+    var probe = new Image();
+    probe.crossOrigin = "anonymous"; probe.referrerPolicy = "no-referrer";
+    probe.onload = function () {
+      var w = probe.naturalWidth, h = probe.naturalHeight;
+      if (!w || !h || w / h > 1.3) return; // 4:3 fotoğraflar vitrine zaten tam oturur
+      var k = 200 / Math.max(w, h), cw = Math.round(w * k), ch = Math.round(h * k), px;
+      try {
+        var c = document.createElement("canvas"); c.width = cw; c.height = ch;
+        var g = c.getContext("2d"); g.drawImage(probe, 0, 0, cw, ch);
+        px = g.getImageData(0, 0, cw, ch).data;
+      } catch (e) { return; }
+      var x0 = cw, y0 = ch, x1 = -1, y1 = -1, edge = 0;
+      for (var y = 0; y < ch; y++) for (var x = 0; x < cw; x++) {
+        var o = (y * cw + x) * 4;
+        if (Math.min(px[o], px[o + 1], px[o + 2]) > 238) continue;
+        if (!x || !y || x === cw - 1 || y === ch - 1) edge++;
+        if (x < x0) x0 = x; if (x > x1) x1 = x;
+        if (y < y0) y0 = y; if (y > y1) y1 = y;
+      }
+      if (x1 < 0 || edge > (cw + ch) * 0.2) return; // boş ya da arka planı beyaz olmayan fotoğraf
+      var bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+      var s = Math.min(3.44 / bw, 2.58 / bh); // vitrin 4x3 birim, kenarlarda %7 boşluk
+      im.style.cssText = "position:absolute;max-width:none;width:" + (s * cw / 4 * 100) + "%;height:" + (s * ch / 3 * 100) +
+        "%;left:" + (50 - s * (x0 + bw / 2) / 4 * 100) + "%;top:" + (50 - s * (y0 + bh / 2) / 3 * 100) + "%";
+    };
+    probe.src = m ? "https://lh3.googleusercontent.com/d/" + m[1] + "=w400" : photoUrl(v);
+  }
   // Ana sayfa: büyük ürün vitrini (parmakla ya da noktalarla kaydırılır)
   function renderHome(products) {
     var list = products.filter(function (p) { return !no(p.stok); });
-    var show = list.slice(0, 6), dots = $("showDots"), track = $("showTrack"), i = 0;
+    // Panelde "Ana ekranda kaysın" açılan ürünler; hiçbiri açılmadıysa ilk 6 ürün
+    var chosen = list.filter(function (p) { return p.vitrin; });
+    var show = chosen.length ? chosen.slice(0, 10) : list.slice(0, 6), dots = $("showDots"), track = $("showTrack"), i = 0;
     $("showcase").hidden = !show.length;
     dots.textContent = ""; track.textContent = "";
     clearInterval(state.showTimer);
@@ -595,6 +628,7 @@
       var a = el("a", "show-main"); a.href = "#urunler";
       var im = el("img"); im.src = photoUrl(p.foto); im.alt = p.ad || ""; im.draggable = false;
       if (j) im.loading = "lazy";
+      fitPhoto(im, p.foto);
       a.setAttribute("aria-label", p.ad || "");
       a.appendChild(im);
       a.onclick = function (e) { e.preventDefault(); searchBox.value = p.ad || ""; showResults(p.ad || ""); };
@@ -752,6 +786,8 @@
     for (var i = 0; i < keys.length; i++) if ((" " + n + " ").indexOf(" " + keys[i] + " ") > -1) return RENK_KODLARI[keys[i]];
     return "conic-gradient(#E8336B,#E9C21F,#2E9B4F,#2F6FD6,#6A2DBF,#E8336B)";
   }
+  // Panel bu işareti "fotolar" sütununa ekler: ürün ana ekranda kayan resimlerde görünsün
+  var VITRIN_ISARETI = "foto/ana-ekran";
   function tablodanRenkler(d) {
     var rows = d.Urunler || [];
     var colored = {}, ids = {};
@@ -759,7 +795,11 @@
     rows.forEach(function (r) { var n = norm(r.ad); if (n && r.id && !ids[n]) ids[n] = r.id; });
     function rowKey(r) { return "#" + (r.id || ids[norm(r.ad)] || norm(r.ad)); }
     rows.forEach(function (r) {
-      if (typeof r.fotolar === "string") r.fotolar = r.fotolar.split(/\s+/).filter(Boolean); // ek fotoğraflar, boşlukla ayrılır
+      if (typeof r.fotolar === "string") {
+        var f = r.fotolar.split(/\s+/).filter(Boolean); // ek fotoğraflar, boşlukla ayrılır
+        r.fotolar = f.filter(function (x) { return x !== VITRIN_ISARETI; });
+        r.vitrin = r.fotolar.length < f.length;
+      }
       if (String(r.renk || "").trim() && String(r.ad || "").trim()) colored[rowKey(r)] = true;
     });
     if (!Object.keys(colored).length) return;
@@ -780,7 +820,7 @@
       });
       if (!renk) {
         if (String(r.foto || "").trim()) g.foto = r.foto;
-        g.stok = r.stok; g.fotolar = r.fotolar;
+        g.stok = r.stok; g.fotolar = r.fotolar; g.vitrin = r.vitrin;
         return;
       }
       if (no(r.stok)) return; // stokta olmayan renk listede görünmez

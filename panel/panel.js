@@ -53,12 +53,16 @@ function secenekCoz(p) {
   return { ...p, secenek: "Model", renkler: p.renkler.map(r => ({ ...r, ad: r.ad.replace(model, "") })) };
 }
 const secenekYaz = p => p.secenek === "Model" ? { ...p, renkler: p.renkler.map(r => ({ ...r, ad: "Model: " + r.ad })) } : p;
+// Ana ekranda kayan ürünler de aynı nedenle "fotolar" sütununda bir işaretle tutulur
+const VITRIN_ISARETI = "foto/ana-ekran";
+const vitrinCoz = p => ({ ...p, fotolar: (p.fotolar || []).filter(f => f !== VITRIN_ISARETI), vitrin: (p.fotolar || []).includes(VITRIN_ISARETI) });
+const vitrinYaz = p => p.vitrin ? { ...p, fotolar: [...p.fotolar, VITRIN_ISARETI] } : p;
 const SECENEK = {
   Renk: { ad: "renk", baslik: "Renkler", bu: "Bu rengi kaldır", o: "o rengi", ayni: "Aynı renk", adsiz: "rengin", uzun: 30, ornek: "Renk adı" },
   Model: { ad: "model", baslik: "Modeller", bu: "Bu modeli kaldır", o: "o modeli", ayni: "Aynı model", adsiz: "modelin", uzun: 23, ornek: "Model adı" }
 };
 const secenek = p => SECENEK[p.secenek] || SECENEK.Renk;
-function al(v) { urunler = v.urunler.map(secenekCoz); ayar = { ...ILK_AYAR, ...v.ayar }; yayinlar = v.yayinlar || []; }
+function al(v) { urunler = v.urunler.map(p => vitrinCoz(secenekCoz(p))); ayar = { ...ILK_AYAR, ...v.ayar }; yayinlar = v.yayinlar || []; }
 
 /* ---------- kayıt: gerçek panelde Google tablosu, denemede bu tarayıcı ---------- */
 async function iste(is, bilgi = {}) {
@@ -92,7 +96,7 @@ async function kaydetIste(is, bilgi) {
   mesgul = true;
   document.body.classList.add("mesgul");
   try {
-    if (GERCEK) al((await iste(is, bilgi.urun ? { urun: secenekYaz(bilgi.urun) } : bilgi)).veri);
+    if (GERCEK) al((await iste(is, bilgi.urun ? { urun: vitrinYaz(secenekYaz(bilgi.urun)) } : bilgi)).veri);
     else {
       YEREL[is](kopya(bilgi));
       if (!await depo.yaz("veri", { urunler, ayar, yayinlar })) bildir("Bu tarayıcı değişikliği saklayamadı. Sayfa kapanınca kaybolabilir.");
@@ -238,7 +242,7 @@ function listeCiz() {
     return `<li class="${p.stok ? "" : "yok"}"><button type="button" class="urun" data-is="ac" data-id="${esc(p.id)}">
       ${f ? `<img class="kare" src="${esc(goster(f))}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="kare">Fotoğraf yok</span>`}
       <span><b>${esc(p.ad)}</b><span class="fiyat">${esc(fiyatYaz(p.fiyat) || "Fiyat yazılmadı")}</span>
-      ${f ? (renk ? `<span>${renk} ${secenek(p).ad}</span>` : "") : `<span class="uyari">Sitede görünmez</span>`}</span></button>
+      ${f ? (renk ? `<span>${renk} ${secenek(p).ad}</span>` : "") : `<span class="uyari">Sitede görünmez</span>`}${p.vitrin ? `<span>Ana ekranda kayıyor</span>` : ""}</span></button>
       <label class="anahtar"><input type="checkbox" data-stok="${esc(p.id)}" ${p.stok ? "checked" : ""} aria-label="${esc(p.ad)} stokta"><span>${p.stok ? "Stokta" : "Tükendi"}</span></label></li>`;
   }).join("");
   $("bos").textContent = l.length ? "" : urunler.length ? "Aramana uyan ürün yok." : "Henüz ürün yok. “Yeni ürün ekle” ile başla.";
@@ -298,6 +302,8 @@ function formCiz() {
       <div><button type="button" class="ikinci" data-is="renkEkle">${S === SECENEK.Model ? "Model" : "Renk"} ekle</button></div></div>
     <div class="satir"><div><span class="etiket">Stokta var</span><p class="not">Kapatırsan sitede “Tükendi” yazar.</p></div>
       <label class="anahtar"><input id="stok" type="checkbox" ${t.stok ? "checked" : ""} aria-label="Stokta var"><span>${t.stok ? "Stokta" : "Tükendi"}</span></label></div>
+    <div class="satir"><div><span class="etiket">Ana ekranda kaysın</span><p class="not">Ana ekranda yalnızca bunu açtığın ürünler kayar, en çok 10 tane. Hiçbirinde açmazsan ilk 6 ürün kayar.</p></div>
+      <label class="anahtar"><input id="vitrinde" type="checkbox" ${t.vitrin ? "checked" : ""} aria-label="Ana ekranda kaysın"><span>${t.vitrin ? "Açık" : "Kapalı"}</span></label></div>
     ${t.id ? `<div><button type="button" class="yazili" data-is="urunSil">Ürünü sil</button></div>` : ""}
     <div class="kaydet"><button type="button" class="ikinci" data-is="vazgec">Vazgeç</button><button class="ana">Kaydet</button></div>
   </form>`;
@@ -316,6 +322,7 @@ function formOku(e) {
   }
   if (h.id === "yeniKat") t.kategori = h.value;
   if (h.id === "stok") { t.stok = h.checked; h.nextElementSibling.textContent = h.checked ? "Stokta" : "Tükendi"; }
+  if (h.id === "vitrinde") { t.vitrin = h.checked; h.nextElementSibling.textContent = h.checked ? "Açık" : "Kapalı"; }
   const kutu = h.closest(".renk");
   if (kutu) {
     const r = t.renkler.find(r => r.no == kutu.dataset.no);
@@ -345,7 +352,7 @@ async function kaydet() {
   }
   const mevcut = kategoriler().find(k => norm(k) === norm(kat));
   const p = {
-    id: t.id, ad, kategori: mevcut || kat, aciklama: t.aciklama.trim(), fiyat: fiyatYaz(t.fiyat), foto: t.foto, fotolar: t.fotolar || [], stok: t.stok, secenek: t.secenek || "Renk",
+    id: t.id, ad, kategori: mevcut || kat, aciklama: t.aciklama.trim(), fiyat: fiyatYaz(t.fiyat), foto: t.foto, fotolar: t.fotolar || [], stok: t.stok, vitrin: !!t.vitrin, secenek: t.secenek || "Renk",
     renkler: dolu.map(r => ({ ad: r.ad.trim(), foto: r.foto, stok: r.stok }))
   };
   const d = $("form").querySelector("button.ana");
