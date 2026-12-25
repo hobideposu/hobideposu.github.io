@@ -78,7 +78,8 @@
     return Promise.all(names.map(function (n) {
       return fetchSheet(n).catch(function () { return null; });
     })).then(function (res) {
-      if (res.every(function (r) { return r === null; })) throw new Error("Tabloya ulaşılamadı");
+      // Ürünler ya da ayarlar eksikse site yanlış bilgi göstermesin; yeniden denenir
+      if (res[names.indexOf("Urunler")] === null || res[names.indexOf("Ayarlar")] === null) throw new Error("Tabloya ulaşılamadı");
       var out = {};
       names.forEach(function (n, i) { out[n] = res[i] || []; });
       return out;
@@ -1226,11 +1227,18 @@
   try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch (e) {}
   if (cached && cfg.SHEET_ID && cached.id === cfg.SHEET_ID) render(cached.data);
 
-  loadAll().then(function (d) {
-    // Önce tablonun kendi hâlini sakla (sitedeki ek ürünler önbelleğe karışmasın)
-    if (cfg.SHEET_ID) { try { localStorage.setItem(CACHE_KEY, JSON.stringify({ id: cfg.SHEET_ID, data: d })); } catch (e) {} }
-    render(d);
-  }).catch(function () {
-    if (!state.data) render(window.HOBI_ORNEK);
-  });
+  function start(left) {
+    loadAll().then(function (d) {
+      // Önce tablonun kendi hâlini sakla (sitedeki ek ürünler önbelleğe karışmasın)
+      if (cfg.SHEET_ID) { try { localStorage.setItem(CACHE_KEY, JSON.stringify({ id: cfg.SHEET_ID, data: d })); } catch (e) {} }
+      render(d);
+    }).catch(function () {
+      if (!state.data) {
+        $("notice").textContent = left ? "Bağlantı yavaş, ürünler yükleniyor…" : "Ürünler yüklenemedi. İnternetini kontrol edip sayfayı yenile.";
+        $("notice").hidden = false;
+      }
+      if (left) setTimeout(function () { start(left - 1); }, 4000);
+    });
+  }
+  start(4);
 })();

@@ -4,11 +4,10 @@
 <meta charset="utf-8">
 <title>Hobi Deposu paneli</title>
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://drive.google.com https://*.googleusercontent.com; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://drive.google.com https://*.googleusercontent.com; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
 <link rel="icon" href="../favicon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="stil.css?v=3">
+<link rel="stylesheet" href="stil.css?v=4">
 </head>
 <body>
 
@@ -37,7 +36,7 @@
     <button type="button" class="yazili" data-is="kurKapat">Girişe dön</button>
   </form>
 </main>
-<p id="yukleniyor" hidden>Panel açılıyor</p>
+<div id="yukleniyor"><p>Panel açılıyor</p><button type="button" class="ana" data-is="yenile" hidden>Yeniden dene</button></div>
 
 <div id="panel" hidden>
   <p id="denemeSerit">Deneme paneli. Buradaki değişiklikler gerçek sitene gitmez.</p>
@@ -66,6 +65,6 @@
 
 <script src="ayar.js?v=1"></script>
 <script src="hazir.js?v=1"></script>
-<script src="panel.js?v=3"></script>
+<script src="panel.js?v=4"></script>
 </body>
 </html>

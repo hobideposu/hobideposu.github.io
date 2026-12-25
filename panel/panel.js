@@ -13,6 +13,7 @@ const depo = {
   db: null,
   ac() {
     return new Promise(tamam => {
+      setTimeout(tamam, 2000); // iPhone bazen hiç yanıt vermiyor; panel onsuz da açılsın
       try {
         const r = indexedDB.open(GERCEK ? "hobi-panel" : "hobi-panel-deneme", 1);
         r.onupgradeneeded = () => r.result.createObjectStore("kv");
@@ -62,11 +63,13 @@ function al(v) { urunler = v.urunler.map(secenekCoz); ayar = { ...ILK_AYAR, ...v
 /* ---------- kayıt: gerçek panelde Google tablosu, denemede bu tarayıcı ---------- */
 async function iste(is, bilgi = {}) {
   let c;
+  const dur = new AbortController(), sure = setTimeout(() => dur.abort(), is === "foto" ? 120000 : 45000);
   try {
     // Düz yazı olarak gider: Google betikleri başka türlüsünü kabul etmez
-    const r = await fetch(URL_, { method: "POST", body: JSON.stringify({ is, anahtar, ...bilgi }) });
+    const r = await fetch(URL_, { method: "POST", body: JSON.stringify({ is, anahtar, ...bilgi }), signal: dur.signal });
     c = await r.json();
   } catch { throw new Error("Bağlantı kurulamadı. İnternetini kontrol edip yeniden dene."); }
+  finally { clearTimeout(sure); }
   if (c.tamam) return c;
   if (c.kod === "oturum") { cikisYap(); throw new Error("Güvenlik için yeniden giriş yapman gerekiyor."); }
   throw new Error(c.hata || "Bir sorun çıktı. Yeniden dene.");
@@ -504,6 +507,7 @@ function sayfa() {
 }
 function git(s) { if (location.hash === "#" + s) ciz(); else location.hash = s; }
 function ciz() {
+  $("yukleniyor").hidden = true;
   $("giris").hidden = girildi;
   $("panel").hidden = !girildi;
   if (!girildi) return;
@@ -534,6 +538,7 @@ const ISLER = {
   vazgec: () => taslakBirak(() => git("urunler")),
   kategori: d => { kategori = d.k; listeCiz(); },
   vitrinKat: d => { vitrinKat = d.k; vitrinEkrani(); },
+  yenile: () => location.reload(),
   secenek: d => {
     taslak.secenek = d.k;
     taslak.renkler.forEach(r => r.ad = r.ad.slice(0, SECENEK[d.k].uzun));
@@ -628,10 +633,15 @@ addEventListener("hashchange", ciz);
     return;
   }
   anahtar = kayit;
-  $("yukleniyor").hidden = false;
   try { al((await iste("oku")).veri); girildi = true; }
-  catch (e) { $("girisHata").textContent = e.message; }
-  $("yukleniyor").hidden = true;
+  catch (e) {
+    if (anahtar) { // bağlantı sorunu: giriş duruyor, şifre yeniden sorulmaz
+      $("yukleniyor").querySelector("p").textContent = e.message;
+      $("yukleniyor").querySelector("button").hidden = false;
+      return;
+    }
+    $("girisHata").textContent = e.message;
+  }
   ciz();
 })();
 }
