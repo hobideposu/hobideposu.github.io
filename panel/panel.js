@@ -45,7 +45,19 @@ const depo = {
 const ILK_AYAR = { canli: false, duyuru: "", kargoLimit: "1500", whatsapp: "" };
 let urunler = [], ayar = {}, yayinlar = [], taslak = null, girildi = false, anahtar = "";
 let arama = "", kategori = "", vitrinKat = "", mesgul = false;
-function al(v) { urunler = v.urunler; ayar = { ...ILK_AYAR, ...v.ayar }; yayinlar = v.yayinlar || []; }
+// Seçenek türü tabloda ayrı bir sütun istemesin diye adın başında durur: "Model: İstiridye"
+function secenekCoz(p) {
+  const model = /^model\s*:\s*/i;
+  if (!p.renkler.some(r => model.test(r.ad))) return p;
+  return { ...p, secenek: "Model", renkler: p.renkler.map(r => ({ ...r, ad: r.ad.replace(model, "") })) };
+}
+const secenekYaz = p => p.secenek === "Model" ? { ...p, renkler: p.renkler.map(r => ({ ...r, ad: "Model: " + r.ad })) } : p;
+const SECENEK = {
+  Renk: { ad: "renk", baslik: "Renkler", bu: "Bu rengi kaldır", o: "o rengi", ayni: "Aynı renk", adsiz: "rengin", uzun: 30, ornek: "Renk adı" },
+  Model: { ad: "model", baslik: "Modeller", bu: "Bu modeli kaldır", o: "o modeli", ayni: "Aynı model", adsiz: "modelin", uzun: 23, ornek: "Model adı" }
+};
+const secenek = p => SECENEK[p.secenek] || SECENEK.Renk;
+function al(v) { urunler = v.urunler.map(secenekCoz); ayar = { ...ILK_AYAR, ...v.ayar }; yayinlar = v.yayinlar || []; }
 
 /* ---------- kayıt: gerçek panelde Google tablosu, denemede bu tarayıcı ---------- */
 async function iste(is, bilgi = {}) {
@@ -77,7 +89,7 @@ async function kaydetIste(is, bilgi) {
   mesgul = true;
   document.body.classList.add("mesgul");
   try {
-    if (GERCEK) al((await iste(is, bilgi)).veri);
+    if (GERCEK) al((await iste(is, bilgi.urun ? { urun: secenekYaz(bilgi.urun) } : bilgi)).veri);
     else {
       YEREL[is](kopya(bilgi));
       if (!await depo.yaz("veri", { urunler, ayar, yayinlar })) bildir("Bu tarayıcı değişikliği saklayamadı. Sayfa kapanınca kaybolabilir.");
@@ -223,7 +235,7 @@ function listeCiz() {
     return `<li class="${p.stok ? "" : "yok"}"><button type="button" class="urun" data-is="ac" data-id="${esc(p.id)}">
       ${f ? `<img class="kare" src="${esc(goster(f))}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="kare">Fotoğraf yok</span>`}
       <span><b>${esc(p.ad)}</b><span class="fiyat">${esc(fiyatYaz(p.fiyat) || "Fiyat yazılmadı")}</span>
-      ${f ? (renk ? `<span>${renk} renk</span>` : "") : `<span class="uyari">Sitede görünmez</span>`}</span></button>
+      ${f ? (renk ? `<span>${renk} ${secenek(p).ad}</span>` : "") : `<span class="uyari">Sitede görünmez</span>`}</span></button>
       <label class="anahtar"><input type="checkbox" data-stok="${esc(p.id)}" ${p.stok ? "checked" : ""} aria-label="${esc(p.ad)} stokta"><span>${p.stok ? "Stokta" : "Tükendi"}</span></label></li>`;
   }).join("");
   $("bos").textContent = l.length ? "" : urunler.length ? "Aramana uyan ürün yok." : "Henüz ürün yok. “Yeni ürün ekle” ile başla.";
@@ -249,7 +261,7 @@ function taslakBitti() {
   depo.yaz("taslak", null);
 }
 function formCiz() {
-  const t = taslak, kat = kategoriler(), yeniKat = t.yeniKategori || !kat.length;
+  const t = taslak, S = secenek(t), kat = kategoriler(), yeniKat = t.yeniKategori || !kat.length;
   $("ekran").innerHTML = `
   <form id="form" novalidate>
     <h1>${t.id ? "Ürünü düzenle" : "Yeni ürün"}</h1>
@@ -269,16 +281,18 @@ function formCiz() {
       <input id="yeniKat" ${yeniKat ? "" : "hidden"} value="${esc(yeniKat ? t.kategori : "")}" maxlength="40" autocomplete="off" placeholder="Yeni kategorinin adı" aria-label="Yeni kategorinin adı"><p class="hata" id="katHata" role="alert"></p></div>
     <div class="alan"><label for="aciklama">Açıklama</label>
       <textarea id="aciklama" rows="2" maxlength="300" placeholder="Boş bırakabilirsin. Örneğin 2 cm">${esc(t.aciklama)}</textarea></div>
-    <div class="alan"><h2>Renkler</h2><p class="not">Tek renkse boş bırak. Renk fotoğrafı eklersen müşteri o rengi seçince fotoğraf değişir.</p>
+    <div class="alan"><h2>Seçenekler</h2><p class="not">Ürünün tek çeşidi varsa boş bırak.</p>
+      <div class="cipler">${["Renk", "Model"].map(k => `<button type="button" data-is="secenek" data-k="${k}" aria-pressed="${SECENEK[k] === S}">${SECENEK[k].baslik}</button>`).join("")}</div>
+      <p class="not">Fotoğraf eklersen müşteri ${S.o} seçince fotoğraf değişir.</p>
       <div id="renkler">${t.renkler.map(r => `
         <div class="renk" data-no="${r.no}">
-          <div class="renkFoto fotoSec">${r.foto ? `<img src="${esc(goster(r.foto))}" alt="">` : "Fotoğraf ekle"}${fotoAlani("renkFoto" + r.no, r.no, (r.ad || "Renk") + " fotoğrafı")}</div>
-          <div class="renkAd"><i style="background:${esc(renkKodu(r.ad))}"></i><input id="renk${r.no}" data-renkad value="${esc(r.ad)}" maxlength="30" autocomplete="off" placeholder="Renk adı" aria-label="Renk adı"></div>
+          <div class="renkFoto fotoSec">${r.foto ? `<img src="${esc(goster(r.foto))}" alt="">` : "Fotoğraf ekle"}${fotoAlani("renkFoto" + r.no, r.no, (r.ad || S.ornek) + " fotoğrafı")}</div>
+          <div class="renkAd ${S === SECENEK.Model ? "sade" : ""}"><i style="background:${esc(renkKodu(r.ad))}"></i><input id="renk${r.no}" data-renkad value="${esc(r.ad)}" maxlength="${S.uzun}" autocomplete="off" placeholder="${S.ornek}" aria-label="${S.ornek}"></div>
           <label class="anahtar"><input type="checkbox" data-renkstok ${r.stok ? "checked" : ""}><span>${r.stok ? "Stokta" : "Tükendi"}</span></label>
-          <button type="button" class="yazili" data-is="renkSil">Bu rengi kaldır</button>
+          <button type="button" class="yazili" data-is="renkSil">${S.bu}</button>
         </div>`).join("")}</div>
       <p class="hata" id="renkHata" role="alert"></p>
-      <div><button type="button" class="ikinci" data-is="renkEkle">Renk ekle</button></div></div>
+      <div><button type="button" class="ikinci" data-is="renkEkle">${S === SECENEK.Model ? "Model" : "Renk"} ekle</button></div></div>
     <div class="satir"><div><span class="etiket">Stokta var</span><p class="not">Kapatırsan sitede “Tükendi” yazar.</p></div>
       <label class="anahtar"><input id="stok" type="checkbox" ${t.stok ? "checked" : ""} aria-label="Stokta var"><span>${t.stok ? "Stokta" : "Tükendi"}</span></label></div>
     ${t.id ? `<div><button type="button" class="yazili" data-is="urunSil">Ürünü sil</button></div>` : ""}
@@ -319,7 +333,7 @@ async function kaydet() {
   hata("fiyatHata", "fiyat", n === null ? "Fiyatı yaz." : Number.isNaN(n) ? "Fiyatı sadece rakamla yaz. Örneğin 40 ya da 7,50" : "");
   hata("katHata", "yeniKat", kat ? "" : "Yeni kategorinin adını yaz.");
   const kotu = dolu.find((r, i) => !r.ad.trim() || adlar.indexOf(norm(r.ad)) !== i);
-  hata("renkHata", kotu ? "renk" + kotu.no : "", kotu ? (kotu.ad.trim() ? "Aynı renk iki kere yazılmış." : "Fotoğrafını eklediğin rengin adını yaz.") : "");
+  hata("renkHata", kotu ? "renk" + kotu.no : "", kotu ? (kotu.ad.trim() ? `${secenek(t).ayni} iki kere yazılmış.` : `Fotoğrafını eklediğin ${secenek(t).adsiz} adını yaz.`) : "");
   if (hatalar.length) {
     const h = $(hatalar[0]);
     h.focus({ preventScroll: true });
@@ -328,7 +342,7 @@ async function kaydet() {
   }
   const mevcut = kategoriler().find(k => norm(k) === norm(kat));
   const p = {
-    id: t.id, ad, kategori: mevcut || kat, aciklama: t.aciklama.trim(), fiyat: fiyatYaz(t.fiyat), foto: t.foto, fotolar: t.fotolar || [], stok: t.stok,
+    id: t.id, ad, kategori: mevcut || kat, aciklama: t.aciklama.trim(), fiyat: fiyatYaz(t.fiyat), foto: t.foto, fotolar: t.fotolar || [], stok: t.stok, secenek: t.secenek || "Renk",
     renkler: dolu.map(r => ({ ad: r.ad.trim(), foto: r.foto, stok: r.stok }))
   };
   const d = $("form").querySelector("button.ana");
@@ -453,7 +467,7 @@ function vitrinEkrani() {
         return `<article class="kart ${p.stok ? "" : "tukendi"}"><img src="${esc(goster(kapak(p)))}" alt="${esc(p.ad)}" loading="lazy" referrerpolicy="no-referrer">
         <h3>${esc(p.ad)}</h3>${p.aciklama ? `<p>${esc(p.aciklama)}</p>` : ""}
         <p class="fiyat">${esc(p.stok ? fiyatYaz(p.fiyat) : "Tükendi")}</p>
-        ${renk.length ? `<div class="noktalar">${renk.map(r => `<button type="button" data-is="nokta" data-foto="${esc(goster(r.foto || kapak(p)))}" aria-pressed="false" aria-label="${esc(r.ad)}" title="${esc(r.ad)}"><i style="background:${esc(renkKodu(r.ad))}"></i></button>`).join("")}</div>` : ""}</article>`;
+        ${renk.length ? `<div class="noktalar ${p.secenek === "Model" ? "yazi" : ""}">${renk.map(r => `<button type="button" data-is="nokta" data-foto="${esc(goster(r.foto || kapak(p)))}" aria-pressed="false" aria-label="${esc(r.ad)}" title="${esc(r.ad)}">${p.secenek === "Model" ? esc(r.ad) : `<i style="background:${esc(renkKodu(r.ad))}"></i>`}</button>`).join("")}</div>` : ""}</article>`;
       }).join("")}</div></div>
     </div>
     <p class="not">Bu, sitenin sade bir örneği. ${GERCEK ? `<a href="../">Gerçek siteyi aç</a>` : "Gerçek sitenin görünüşü değişmeyecek."}</p>`;
@@ -520,6 +534,11 @@ const ISLER = {
   vazgec: () => taslakBirak(() => git("urunler")),
   kategori: d => { kategori = d.k; listeCiz(); },
   vitrinKat: d => { vitrinKat = d.k; vitrinEkrani(); },
+  secenek: d => {
+    taslak.secenek = d.k;
+    taslak.renkler.forEach(r => r.ad = r.ad.slice(0, SECENEK[d.k].uzun));
+    taslakDegisti(); formCiz();
+  },
   renkEkle: () => { taslak.renkler.push({ no: ++renkNo, ad: "", foto: "", stok: true }); taslakDegisti(); formCiz(); $("renk" + renkNo).focus(); },
   renkSil: (d, b) => { const no = Number(b.closest(".renk").dataset.no); taslak.renkler = taslak.renkler.filter(r => r.no !== no); taslakDegisti(); formCiz(); },
   urunSil,

@@ -369,12 +369,16 @@
     var box = document.getElementById("zoomBox");
     if (box && box.classList.contains("open")) { box.classList.remove("open"); document.body.style.overflow = ""; }
   }
+  // Seçenekler renk ya da model olabilir (p.secenek === "Model"). Modellerde renk yuvarlağı gösterilmez.
+  function isModel(p) { return p.secenek === "Model"; }
+  function optWord(p) { return isModel(p) ? "model" : "renk"; }
   // Renk seçenekli ürünler: "Renk seç" düğmesi, açılan renk listesi, seçilen rengin fotoğrafı
   function colorPicker(p, card, onPick) {
     var wrap = el("div", "color-pick");
     var btn = el("button", "color-btn"); btn.type = "button";
     btn.setAttribute("aria-expanded", "false");
-    var dot = el("span", "sw sw-multi"), txt = el("span", "color-txt", "Renk seç"), cnt = el("span", "color-count", p.renkler.length + " renk");
+    var pickText = isModel(p) ? "Model seç" : "Renk seç";
+    var dot = el("span", "sw sw-multi"), txt = el("span", "color-txt", pickText), cnt = el("span", "color-count", p.renkler.length + " " + optWord(p));
     btn.appendChild(dot); btn.appendChild(txt); btn.appendChild(cnt);
     btn.insertAdjacentHTML("beforeend", '<svg class="chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg>');
     dot.style.background = "conic-gradient(" + p.renkler.map(function (r, i, a) {
@@ -384,11 +388,12 @@
     var list = el("div", "color-list"); list.hidden = true; list.setAttribute("role", "listbox");
     var all = el("button", "color-opt is-on", null); all.type = "button";
     all.appendChild(el("span", "sw sw-multi")); all.firstChild.style.background = dot.style.background;
-    all.appendChild(el("span", null, "Tüm renkler"));
+    dot.hidden = all.firstChild.hidden = isModel(p);
+    all.appendChild(el("span", null, isModel(p) ? "Tüm modeller" : "Tüm renkler"));
     list.appendChild(all);
     function choose(r, b) {
       list.querySelectorAll(".color-opt").forEach(function (o) { o.classList.toggle("is-on", o === b); });
-      txt.textContent = r ? r[0] : "Renk seç";
+      txt.textContent = r ? r[0] : pickText;
       cnt.hidden = !!r;
       dot.className = "sw" + (r ? "" : " sw-multi");
       dot.style.background = r ? r[1] : all.firstChild.style.background;
@@ -397,7 +402,7 @@
     all.onclick = function () { choose(null, all); };
     p.renkler.forEach(function (r) {
       var b = el("button", "color-opt"); b.type = "button"; b.setAttribute("role", "option");
-      var sw = el("span", "sw"); sw.style.background = r[1];
+      var sw = el("span", "sw"); sw.style.background = r[1]; sw.hidden = isModel(p);
       b.appendChild(sw); b.appendChild(el("span", null, r[0]));
       b.onclick = function () { choose(r, b); };
       list.appendChild(b);
@@ -518,8 +523,8 @@
       var picked = null, ask, picker = null;
       if (p.renkler && p.renkler.length === 1) {
         picked = p.renkler[0];
-        var one = el("div", "color-one"), sw1 = el("span", "sw"); sw1.style.background = picked[1];
-        one.appendChild(sw1); one.appendChild(el("span", null, "Renk: " + picked[0]));
+        var one = el("div", "color-one"), sw1 = el("span", "sw"); sw1.style.background = picked[1]; sw1.hidden = isModel(p);
+        one.appendChild(sw1); one.appendChild(el("span", null, (isModel(p) ? "Model: " : "Renk: ") + picked[0]));
         body.appendChild(one);
       } else if (p.renkler && p.renkler.length) {
         var slider = null;
@@ -557,7 +562,7 @@
         ask.onclick = function () {
           if (p.renkler && p.renkler.length > 1 && !picked) {
             if (picker) picker.open();
-            toast("Önce rengini seç, sonra sepete ekle 🙂");
+            toast(isModel(p) ? "Önce modelini seç, sonra sepete ekle 🙂" : "Önce rengini seç, sonra sepete ekle 🙂");
             return;
           }
           cartAdd(p, picked);
@@ -721,6 +726,7 @@
   ];
   // Tablodan renkli ürün: aynı "ad" ile birden çok satır, her satırın "renk" sütunu dolu.
   // "renk" boş satır = ürünün ana satırı (toplu fotoğraf, fiyat, açıklama).
+  // "renk" sütununda "Model: İstiridye" yazıyorsa seçenek renk değil modeldir.
   // "renk" dolu satır = o rengin seçeneği (kendi fotoğrafı varsa renk seçilince o görünür).
   var RENK_KODLARI = {
     "gold": "linear-gradient(135deg,#F1D9A6,#B8925A)", "altin": "linear-gradient(135deg,#F1D9A6,#B8925A)",
@@ -777,6 +783,8 @@
         return;
       }
       if (no(r.stok)) return; // stokta olmayan renk listede görünmez
+      var model = renk.match(/^model\s*:\s*(.+)$/i);
+      if (model) { g.secenek = "Model"; renk = model[1]; }
       var c = [renk, renkKodu(renk)];
       if (String(r.foto || "").trim()) c.push(r.foto);
       g.renkler.push(c);
@@ -857,7 +865,7 @@
     var renk = picked ? picked[0] : "";
     var f = cart.filter(function (x) { return x.ad === p.ad && x.renk === renk; })[0];
     if (f) f.adet = Math.min(999, f.adet + 1);
-    else cart.push({ ad: p.ad || "", renk: renk, adet: 1, fiyat: p.fiyat || "", foto: (picked && picked[2]) || p.foto || "" });
+    else cart.push({ ad: p.ad || "", renk: renk, secenek: isModel(p) ? "Model" : "", adet: 1, fiyat: p.fiyat || "", foto: (picked && picked[2]) || p.foto || "" });
     saveCart(); renderCart();
     var c = $("cartCount"); c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop");
     toast((p.ad || "Ürün") + (renk ? " (" + renk + ")" : "") + " sepete eklendi", true);
@@ -874,7 +882,7 @@
     var s = cartSums(), lines = ["Merhaba Hobi Deposu! Siteden sipariş vermek istiyorum:", ""];
     cart.forEach(function (it, i) {
       var n = liveItem(it).fiyat;
-      lines.push((i + 1) + ") " + it.ad + (it.renk ? " (" + it.renk + ")" : "") + " x " + it.adet +
+      lines.push((i + 1) + ") " + it.ad + (it.renk ? " (" + (isModel(it) ? "Model: " : "") + it.renk + ")" : "") + " x " + it.adet +
         (n == null ? " = fiyatını öğrenmek istiyorum" : " = " + tl(n * it.adet)));
     });
     lines.push("");
@@ -912,7 +920,7 @@
       else row.appendChild(el("span", "cart-ph"));
       var info = el("div", "cart-info");
       info.appendChild(el("strong", null, it.ad));
-      if (it.renk) info.appendChild(el("small", null, "Renk: " + it.renk));
+      if (it.renk) info.appendChild(el("small", null, (isModel(it) ? "Model: " : "Renk: ") + it.renk));
       info.appendChild(el("span", "cart-unit", live.fiyat == null ? "Fiyatı sorulacak" : tl(live.fiyat) + " / adet"));
       var qty = el("div", "qty");
       qty.appendChild(qtyBtn("−", "Bir azalt", function () {
@@ -1075,7 +1083,7 @@
       var im = el("img"); im.src = photoUrl(p.foto); im.alt = ""; im.loading = "lazy"; im.referrerPolicy = "no-referrer";
       var t = el("span", "cat-panel-txt");
       t.appendChild(el("span", "cat-panel-name", p.ad || ""));
-      if (p.renkler && p.renkler.length > 1) t.appendChild(el("small", null, p.renkler.length + " renk"));
+      if (p.renkler && p.renkler.length > 1) t.appendChild(el("small", null, p.renkler.length + " " + optWord(p)));
       b.appendChild(im); b.appendChild(t);
       b.onclick = function () { closePanel(); searchBox.value = p.ad || ""; showResults(p.ad || ""); };
       grid.appendChild(b);

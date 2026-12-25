@@ -100,6 +100,9 @@ nav a[aria-current]{background:var(--gul-acik);color:var(--gul-koyu)}
 .yeniYayin{background:var(--gul-acik);border-radius:22px;padding:18px;gap:14px}
 .yeniYayin .ana{justify-self:start}
 
+.renkAd.sade i{display:none}
+.renkAd.sade input{padding-left:14px!important}
+
 /* vitrin */
 .dukkan{border-radius:24px;overflow:hidden;background:#fff;border:1px solid var(--cizgi)}
 .dukkan>p{text-align:center;padding:9px 16px;font-weight:700}
@@ -115,6 +118,9 @@ nav a[aria-current]{background:var(--gul-acik);color:var(--gul-koyu)}
 .noktalar button{width:36px;height:40px;display:grid;place-items:center;padding:0}
 .noktalar i{width:24px;height:24px;border-radius:50%;border:1px solid #0003}
 .noktalar [aria-pressed=true] i{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--gul)}
+.noktalar.yazi{margin-left:0;gap:6px;margin-top:6px}
+.noktalar.yazi button{width:auto;min-height:40px;padding:4px 12px;border:1.5px solid var(--cizgi);border-radius:99px;font-size:14px;font-weight:700}
+.noktalar.yazi [aria-pressed=true]{border-color:var(--gul);background:var(--gul-acik)}
 .tukendi img{opacity:.45}
 
 .mesgul #ekran{pointer-events:none}
