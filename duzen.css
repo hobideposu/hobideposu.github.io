@@ -36,7 +36,8 @@
 .show-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:28px;box-shadow:0 18px 50px rgba(74,30,12,.14);background:#fff;scrollbar-width:none;overscroll-behavior-x:contain}
 .show-track::-webkit-scrollbar{display:none}
 .show-main{position:relative;flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;display:block;aspect-ratio:4/3;overflow:hidden;background:#fff;text-decoration:none}
-.show-main img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+/* contain: dikey ya da kare fotoğrafın üstü altı kesilmesin, ürün bütün görünsün */
+.show-main img{width:100%;height:100%;object-fit:contain;transition:transform .5s}
 .show-main:hover img{transform:scale(1.03)}
 .show-cap{position:absolute;left:18px;bottom:18px;max-width:calc(100% - 36px);display:flex;flex-direction:column;gap:2px;background:rgba(255,255,255,.94);border-radius:16px;padding:12px 18px;box-shadow:0 6px 20px rgba(74,30,12,.12)}
 .show-cap small{color:var(--pink);font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
