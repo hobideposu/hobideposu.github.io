@@ -58,7 +58,18 @@ const SECENEK = {
   Model: { ad: "model", baslik: "Modeller", bu: "Bu modeli kaldır", o: "o modeli", ayni: "Aynı model", adsiz: "modelin", uzun: 23, ornek: "Model adı" }
 };
 const secenek = p => SECENEK[p.secenek] || SECENEK.Renk;
-function al(v) { urunler = v.urunler.map(secenekCoz); ayar = { ...ILK_AYAR, ...v.ayar }; yayinlar = v.yayinlar || []; }
+// Aynı adlı ürünler: Google betiği iki ürünün adı birebir aynıysa kaydetmiyor. Ada görünmeyen
+// karakterler (U+200B) ekleyip ayırıyoruz; panel ve site okurken bunları siler.
+const GIZLI = "\u200B";
+const adAyir = p => ({ ...p, ad: p.ad.split(GIZLI).join(""), gizli: p.ad.split(GIZLI).length - 1 });
+const ayniAdlilar = p => urunler.filter(x => x.id !== p.id && norm(x.ad) === norm(p.ad));
+function adYaz(p) {
+  const dolu = ayniAdlilar(p).map(x => x.gizli || 0);
+  let n = (urunler.find(x => x.id === p.id) || p).gizli || 0;
+  if (dolu.includes(n)) for (n = 0; dolu.includes(n); n++);
+  return { ...p, ad: p.ad + GIZLI.repeat(n) };
+}
+function al(v) { urunler = v.urunler.map(p => adAyir(secenekCoz(p))); ayar = { ...ILK_AYAR, ...v.ayar }; yayinlar = v.yayinlar || []; }
 
 /* ---------- kayıt: gerçek panelde Google tablosu, denemede bu tarayıcı ---------- */
 async function iste(is, bilgi = {}) {
@@ -92,7 +103,7 @@ async function kaydetIste(is, bilgi) {
   mesgul = true;
   document.body.classList.add("mesgul");
   try {
-    if (GERCEK) al((await iste(is, bilgi.urun ? { urun: secenekYaz(bilgi.urun) } : bilgi)).veri);
+    if (GERCEK) al((await iste(is, bilgi.urun ? { urun: adYaz(secenekYaz(bilgi.urun)) } : bilgi)).veri);
     else {
       YEREL[is](kopya(bilgi));
       if (!await depo.yaz("veri", { urunler, ayar, yayinlar })) bildir("Bu tarayıcı değişikliği saklayamadı. Sayfa kapanınca kaybolabilir.");
@@ -237,7 +248,7 @@ function listeCiz() {
     const f = kapak(p), renk = p.renkler.length;
     return `<li class="${p.stok ? "" : "yok"}"><button type="button" class="urun" data-is="ac" data-id="${esc(p.id)}">
       ${f ? `<img class="kare" src="${esc(goster(f))}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="kare">Fotoğraf yok</span>`}
-      <span><b>${esc(p.ad)}</b><span class="fiyat">${esc(fiyatYaz(p.fiyat) || "Fiyat yazılmadı")}</span>
+      <span><b>${esc(p.ad)}</b>${p.aciklama && ayniAdlilar(p).length ? `<span>${esc(p.aciklama)}</span>` : ""}<span class="fiyat">${esc(fiyatYaz(p.fiyat) || "Fiyat yazılmadı")}</span>
       ${f ? (renk ? `<span>${renk} ${secenek(p).ad}</span>` : "") : `<span class="uyari">Sitede görünmez</span>`}</span></button>
       <label class="anahtar"><input type="checkbox" data-stok="${esc(p.id)}" ${p.stok ? "checked" : ""} aria-label="${esc(p.ad)} stokta"><span>${p.stok ? "Stokta" : "Tükendi"}</span></label></li>`;
   }).join("");
@@ -275,7 +286,7 @@ function formCiz() {
       <p class="hata" id="fotoHata" role="alert"></p>
     </div>
     <div class="alan"><label for="ad">Ürün adı</label>
-      <input id="ad" value="${esc(t.ad)}" maxlength="80" autocomplete="off" placeholder="Örneğin Ahşap Düğme"><p class="hata" id="adHata" role="alert"></p></div>
+      <input id="ad" value="${esc(t.ad)}" maxlength="70" autocomplete="off" placeholder="Örneğin Ahşap Düğme"><p class="hata" id="adHata" role="alert"></p></div>
     <div class="alan"><label for="fiyat">Fiyat</label>
       <div class="fiyatKutu"><input id="fiyat" value="${esc(t.fiyat)}" inputmode="decimal" autocomplete="off" placeholder="40"><span>TL</span></div>
       <p class="hata" id="fiyatHata" role="alert"></p></div>
@@ -283,7 +294,7 @@ function formCiz() {
       <select id="kat">${kat.map(k => `<option ${!yeniKat && k === t.kategori ? "selected" : ""}>${esc(k)}</option>`).join("")}<option value="+" ${yeniKat ? "selected" : ""}>Yeni kategori aç</option></select>
       <input id="yeniKat" ${yeniKat ? "" : "hidden"} value="${esc(yeniKat ? t.kategori : "")}" maxlength="40" autocomplete="off" placeholder="Yeni kategorinin adı" aria-label="Yeni kategorinin adı"><p class="hata" id="katHata" role="alert"></p></div>
     <div class="alan"><label for="aciklama">Açıklama</label>
-      <textarea id="aciklama" rows="2" maxlength="300" placeholder="Boş bırakabilirsin. Örneğin 2 cm">${esc(t.aciklama)}</textarea></div>
+      <textarea id="aciklama" rows="2" maxlength="300" placeholder="Boş bırakabilirsin. Örneğin 2 cm">${esc(t.aciklama)}</textarea><p class="hata" id="aciklamaHata" role="alert"></p></div>
     <div class="alan"><h2>Seçenekler</h2><p class="not">Ürünün tek çeşidi varsa boş bırak.</p>
       <div class="cipler">${["Renk", "Model"].map(k => `<button type="button" data-is="secenek" data-k="${k}" aria-pressed="${SECENEK[k] === S}">${SECENEK[k].baslik}</button>`).join("")}</div>
       <p class="not">Fotoğraf eklersen müşteri ${S.o} seçince fotoğraf değişir.</p>
@@ -331,10 +342,15 @@ async function kaydet() {
   const dolu = t.renkler.filter(r => r.ad.trim() || r.foto);
   const adlar = dolu.map(r => norm(r.ad));
   hata("fotoHata", "anaFotoSec", t.foto || dolu.some(r => r.foto) ? "" : "Bir fotoğraf ekle. Fotoğrafsız ürün sitede görünmez.");
-  hata("adHata", "ad", !ad ? "Ürünün adını yaz." :
-    (!eski || norm(eski.ad) !== norm(ad)) && urunler.some(p => p.id !== t.id && norm(p.ad) === norm(ad)) ? "Bu adda bir ürün zaten var. Farklı bir ad yaz." : "");
+  hata("adHata", "ad", ad ? "" : "Ürünün adını yaz.");
   hata("fiyatHata", "fiyat", n === null ? "Fiyatı yaz." : Number.isNaN(n) ? "Fiyatı sadece rakamla yaz. Örneğin 40 ya da 7,50" : "");
   hata("katHata", "yeniKat", kat ? "" : "Yeni kategorinin adını yaz.");
+  // Aynı ad olabilir; o zaman ürünleri açıklama ayırır (sepette ve siparişte de yazar)
+  const acik = norm(t.aciklama), ayni = ad ? ayniAdlilar({ id: t.id, ad }) : [];
+  const degismedi = eski && norm(eski.ad) === norm(ad) && norm(eski.aciklama) === acik;
+  hata("aciklamaHata", "aciklama", degismedi || !ayni.length ? "" :
+    !acik ? "Bu adda bir ürün daha var. Karışmasın diye buraya farkını yaz. Örneğin 20 cm" :
+    ayni.some(p => norm(p.aciklama) === acik) ? "Aynı adlı öteki üründe de bu açıklama yazıyor. Farkını yaz. Örneğin 20 cm" : "");
   const kotu = dolu.find((r, i) => !r.ad.trim() || adlar.indexOf(norm(r.ad)) !== i);
   hata("renkHata", kotu ? "renk" + kotu.no : "", kotu ? (kotu.ad.trim() ? `${secenek(t).ayni} iki kere yazılmış.` : `Fotoğrafını eklediğin ${secenek(t).adsiz} adını yaz.`) : "");
   if (hatalar.length) {

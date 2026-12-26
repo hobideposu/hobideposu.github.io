@@ -547,7 +547,7 @@
       if (pt) foot.appendChild(el("span", "price", pt));
       function setOrder() {
         if (!out) return;
-        var name = (p.ad || "") + (picked ? " (" + picked[0] + ")" : "");
+        var name = fullName(p, picked && picked[0]);
         var msg = "Merhaba! " + name + " tekrar gelince haber verir misiniz?";
         ask.href = state.wa ? waLink(state.wa, msg) : (state.ig ? "https://ig.me/m/" + state.ig : "https://instagram.com/");
       }
@@ -755,6 +755,8 @@
   function tablodanRenkler(d) {
     var rows = d.Urunler || [];
     var colored = {}, ids = {};
+    // Panel, aynı adlı ürünleri tabloda görünmeyen bir karakterle ayırır; sitede silinir.
+    rows.forEach(function (r) { if (r.ad) r.ad = String(r.ad).replace(/\u200B/g, ""); });
     // Panelden gelen satırlarda "id" vardır: aynı adlı iki ayrı ürün birbirine karışmaz.
     rows.forEach(function (r) { var n = norm(r.ad); if (n && r.id && !ids[n]) ids[n] = r.id; });
     function rowKey(r) { return "#" + (r.id || ids[norm(r.ad)] || norm(r.ad)); }
@@ -852,9 +854,26 @@
     return n.toLocaleString("tr-TR", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + " TL";
   }
   // Sepetteki ürünün güncel bilgisi (fiyat tabloda değişirse sepete de yansır)
-  function liveItem(it) {
+  function cartProduct(it) {
     var list = (state.data && state.data.Urunler) || [];
-    var p = list.filter(function (x) { return x.ad === it.ad; })[0];
+    if (it.id) return list.filter(function (x) { return x.id === it.id; })[0];
+    // id'siz eski sepetler: aynı adlılar arasında önce fiyatı da tutan ürün
+    var ayni = list.filter(function (x) { return x.ad === it.ad; });
+    return ayni.filter(function (x) { return priceNum(x.fiyat) === priceNum(it.fiyat); })[0] || ayni[0];
+  }
+  // Ad ve seçilen renk/model. Aynı adlı başka ürün varsa açıklaması (ölçüsü) da yazılır: "Bambu Saplı Burs (20 cm, Gümüş)"
+  function fullName(p, secim) {
+    var ad = p.ad || "", fark = String(p.aciklama || "").trim();
+    var list = (state.data && state.data.Urunler) || [];
+    var ayni = list.some(function (x) { return x !== p && norm(x.ad) === norm(ad); });
+    var ek = [ayni ? fark : "", secim].filter(Boolean).join(", ");
+    return ek ? ad + " (" + ek + ")" : ad;
+  }
+  function cartName(it, secim) {
+    return fullName(cartProduct(it) || { ad: it.ad, aciklama: it.aciklama }, secim);
+  }
+  function liveItem(it) {
+    var p = cartProduct(it);
     var color = p && p.renkler && it.renk ? p.renkler.filter(function (r) { return r[0] === it.renk; })[0] : null;
     return {
       fiyat: priceNum(p ? p.fiyat : it.fiyat),
@@ -864,12 +883,15 @@
   }
   function cartAdd(p, picked) {
     var renk = picked ? picked[0] : "";
-    var f = cart.filter(function (x) { return x.ad === p.ad && x.renk === renk; })[0];
+    var f = cart.filter(function (x) {
+      var q = cartProduct(x);
+      return x.renk === renk && !!q && (q.id || p.id ? q.id === p.id : q.ad === p.ad);
+    })[0];
     if (f) f.adet = Math.min(999, f.adet + 1);
-    else cart.push({ ad: p.ad || "", renk: renk, secenek: isModel(p) ? "Model" : "", adet: 1, fiyat: p.fiyat || "", foto: (picked && picked[2]) || p.foto || "" });
+    else cart.push({ id: p.id || "", ad: p.ad || "", aciklama: p.aciklama || "", renk: renk, secenek: isModel(p) ? "Model" : "", adet: 1, fiyat: p.fiyat || "", foto: (picked && picked[2]) || p.foto || "" });
     saveCart(); renderCart();
     var c = $("cartCount"); c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop");
-    toast((p.ad || "Ürün") + (renk ? " (" + renk + ")" : "") + " sepete eklendi", true);
+    toast((fullName(p, renk) || "Ürün") + " sepete eklendi", true);
   }
   function cartSums() {
     var total = 0, missing = 0, count = 0;
@@ -883,7 +905,7 @@
     var s = cartSums(), lines = ["Merhaba Hobi Deposu! Siteden sipariş vermek istiyorum:", ""];
     cart.forEach(function (it, i) {
       var n = liveItem(it).fiyat;
-      lines.push((i + 1) + ") " + it.ad + (it.renk ? " (" + (isModel(it) ? "Model: " : "") + it.renk + ")" : "") + " x " + it.adet +
+      lines.push((i + 1) + ") " + cartName(it, it.renk && (isModel(it) ? "Model: " : "") + it.renk) + " x " + it.adet +
         (n == null ? " = fiyatını öğrenmek istiyorum" : " = " + tl(n * it.adet)));
     });
     lines.push("");
@@ -920,7 +942,7 @@
       if (live.foto) { var im = el("img"); im.src = live.foto; im.alt = ""; im.referrerPolicy = "no-referrer"; row.appendChild(im); }
       else row.appendChild(el("span", "cart-ph"));
       var info = el("div", "cart-info");
-      info.appendChild(el("strong", null, it.ad));
+      info.appendChild(el("strong", null, cartName(it)));
       if (it.renk) info.appendChild(el("small", null, (isModel(it) ? "Model: " : "Renk: ") + it.renk));
       info.appendChild(el("span", "cart-unit", live.fiyat == null ? "Fiyatı sorulacak" : tl(live.fiyat) + " / adet"));
       var qty = el("div", "qty");
@@ -935,7 +957,7 @@
       var side = el("div", "cart-side");
       side.appendChild(el("span", "cart-line", live.fiyat == null ? "—" : tl(live.fiyat * it.adet)));
       var del = el("button", "cart-del", "Sil"); del.type = "button";
-      del.setAttribute("aria-label", it.ad + " sepetten çıkar");
+      del.setAttribute("aria-label", cartName(it) + " sepetten çıkar");
       del.onclick = function () { cart.splice(i, 1); saveCart(); renderCart(); };
       side.appendChild(del);
       row.appendChild(side);
@@ -1083,7 +1105,7 @@
       var b = el("button", "cat-panel-item"); b.type = "button";
       var im = el("img"); im.src = photoUrl(p.foto); im.alt = ""; im.loading = "lazy"; im.referrerPolicy = "no-referrer";
       var t = el("span", "cat-panel-txt");
-      t.appendChild(el("span", "cat-panel-name", p.ad || ""));
+      t.appendChild(el("span", "cat-panel-name", fullName(p)));
       if (p.renkler && p.renkler.length > 1) t.appendChild(el("small", null, p.renkler.length + " " + optWord(p)));
       b.appendChild(im); b.appendChild(t);
       b.onclick = function () { closePanel(); searchBox.value = p.ad || ""; showResults(p.ad || ""); };
@@ -1188,7 +1210,7 @@
     list.slice(0, 6).forEach(function (p) {
       var a = el("button", "find-item"); a.type = "button"; a.setAttribute("role", "option");
       var im = el("img"); im.src = photoUrl(p.foto); im.alt = ""; im.referrerPolicy = "no-referrer";
-      var t = el("span", "find-txt"); t.appendChild(el("strong", null, p.ad || "")); t.appendChild(el("small", null, p.kategori || ""));
+      var t = el("span", "find-txt"); t.appendChild(el("strong", null, fullName(p))); t.appendChild(el("small", null, p.kategori || ""));
       a.appendChild(im); a.appendChild(t);
       a.onclick = function () { searchBox.value = p.ad || ""; showResults(p.ad || ""); };
       findList.appendChild(a);
