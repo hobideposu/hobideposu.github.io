@@ -69,7 +69,10 @@ function adYaz(p) {
   if (dolu.includes(n)) for (n = 0; dolu.includes(n); n++);
   return { ...p, ad: p.ad + GIZLI.repeat(n) };
 }
-function al(v) { urunler = v.urunler.map(p => adAyir(secenekCoz(p))); ayar = { ...ILK_AYAR, ...v.ayar }; yayinlar = v.yayinlar || []; }
+// Sitedeki sekmeler (app.js'teki listeyle aynı olmalı) ve kapatılan kategorilerin yeni yeri
+const KATEGORILER = ["İpler", "Hobi Malzemeleri"], KAPANAN = { "canta malzemeleri": "Hobi Malzemeleri" };
+const kategoriAdi = k => KAPANAN[norm(k)] || k;
+function al(v) { urunler = v.urunler.map(p => adAyir(secenekCoz({ ...p, kategori: kategoriAdi(p.kategori) }))); ayar = { ...ILK_AYAR, ...v.ayar }; yayinlar = v.yayinlar || []; }
 
 /* ---------- kayıt: gerçek panelde Google tablosu, denemede bu tarayıcı ---------- */
 async function iste(is, bilgi = {}) {
@@ -145,7 +148,7 @@ function goster(v) {
   return /^https:/.test(v) ? v : "../" + v;
 }
 const kapak = p => p.foto || (p.renkler.find(r => r.foto) || {}).foto || "";
-const kategoriler = () => [...new Set(urunler.map(p => p.kategori).filter(Boolean))];
+const kategoriler = () => [...new Set([...KATEGORILER, ...urunler.map(p => p.kategori).filter(Boolean)])];
 
 let bildirimSaat;
 function bildir(yazi, geriAl) {
@@ -258,7 +261,7 @@ function listeCiz() {
 /* ---------- ürün formu ---------- */
 let renkNo = 0;
 function taslakAc(p) {
-  taslak = p ? kopya(p) : { id: "", ad: "", kategori: kategori || kategoriler()[0] || "", aciklama: "", fiyat: "", foto: "", stok: true, renkler: [] };
+  taslak = p ? kopya(p) : { id: "", ad: "", kategori: kategori || "Hobi Malzemeleri", aciklama: "", fiyat: "", foto: "", stok: true, renkler: [] };
   if (p) taslak.fiyat = fiyatYaz(p.fiyat).replace(" TL", "");
   taslak.renkler.forEach(r => r.no = ++renkNo);
   taslak.degisti = false;
@@ -275,7 +278,7 @@ function taslakBitti() {
   depo.yaz("taslak", null);
 }
 function formCiz() {
-  const t = taslak, S = secenek(t), kat = kategoriler(), yeniKat = t.yeniKategori || !kat.length;
+  const t = taslak, S = secenek(t), kat = kategoriler(), yeniKat = t.yeniKategori;
   $("ekran").innerHTML = `
   <form id="form" novalidate>
     <h1>${t.id ? "Ürünü düzenle" : "Yeni ürün"}</h1>
@@ -338,7 +341,7 @@ function formOku(e) {
 async function kaydet() {
   const t = taslak, eski = urunler.find(p => p.id === t.id), hatalar = [];
   const hata = (id, alan, yazi) => { $(id).textContent = yazi; if (yazi) hatalar.push(alan); };
-  const ad = t.ad.trim(), kat = t.kategori.trim(), n = fiyatSayi(t.fiyat);
+  const ad = t.ad.trim(), kat = kategoriAdi(t.kategori.trim()), n = fiyatSayi(t.fiyat);
   const dolu = t.renkler.filter(r => r.ad.trim() || r.foto);
   const adlar = dolu.map(r => norm(r.ad));
   hata("fotoHata", "anaFotoSec", t.foto || dolu.some(r => r.foto) ? "" : "Bir fotoğraf ekle. Fotoğrafsız ürün sitede görünmez.");
@@ -634,6 +637,7 @@ addEventListener("hashchange", ciz);
   $("kurAc").hidden = !GERCEK;
   await depo.ac();
   taslak = await depo.oku("taslak") || null;
+  if (taslak) taslak.kategori = kategoriAdi(taslak.kategori);
   if (taslak) renkNo = Math.max(0, ...taslak.renkler.map(r => r.no));
   let kayit = null;
   try { kayit = localStorage.getItem(ANAHTAR); } catch {}

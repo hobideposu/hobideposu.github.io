@@ -219,7 +219,7 @@
 
   function renderFilters(products) {
     var cats = ["Tümü"];
-    products.forEach(function (p) { if (p.kategori && cats.indexOf(p.kategori) < 0) cats.push(p.kategori); });
+    categories(products).forEach(function (c) { cats.push(c.name); });
     if (cats.indexOf(state.filter) < 0) state.filter = "Tümü";
     var box = $("filters"); box.textContent = "";
     box.hidden = cats.length < 3;
@@ -248,7 +248,7 @@
       return fits(p, q);
     });
     if (!list.length) {
-      box.appendChild(el("p", "empty", products.length ? "Aradığın ürünü bulamadık. Bize WhatsApp'tan yaz, hemen yardımcı olalım!" : "Ürünler yakında burada!"));
+      box.appendChild(el("p", "empty", !q && state.filter !== "Tümü" ? state.filter + " yakında burada!" : products.length ? "Aradığın ürünü bulamadık. Bize WhatsApp'tan yaz, hemen yardımcı olalım!" : "Ürünler yakında burada!"));
       return;
     }
     list.forEach(function (p) { box.appendChild(makeCard(p)); });
@@ -1019,6 +1019,7 @@
   function render(d) {
     tablodanRenkler(d);
     ekUrunler(d);
+    (d.Urunler || []).forEach(function (p) { p.kategori = kategoriAdi(p.kategori); });
     // Fotoğrafı olmayan ürünler sitede gösterilmez (tabloda kalır, fotoğrafı eklenince görünür)
     d = Object.assign({}, d, { Urunler: (d.Urunler || []).filter(function (p) { return photoUrl(p.foto); }) });
     state.data = d;
@@ -1038,8 +1039,13 @@
 
   /* ---------- sayfalar (ana sayfa, kategoriler, bölümler) ---------- */
   function slug(s) { return norm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+  // Menüde her zaman duran sekmeler, bu sırayla (ürünü olmasa da görünür)
+  var KATEGORILER = ["İpler", "Hobi Malzemeleri"];
+  // Kapatılan kategoriler: tabloda eski adı yazsa da ürün yeni kategoride görünür
+  var KAPANAN = { "canta malzemeleri": "Hobi Malzemeleri" };
+  function kategoriAdi(k) { k = String(k || "").trim(); return KAPANAN[norm(k)] || k; }
   function categories(products) {
-    var list = [];
+    var list = KATEGORILER.map(function (k) { return { name: k, count: 0 }; });
     products.forEach(function (p) {
       if (!p.kategori) return;
       var f = list.filter(function (c) { return c.name === p.kategori; })[0];
@@ -1076,7 +1082,7 @@
       a.addEventListener("mouseleave", function () { if (canHover()) state.panelOff = setTimeout(closePanel, 250); });
       bar.appendChild(a);
       var withPhoto = products.filter(function (p) { return p.kategori === c.name && photoUrl(p.foto); })[0];
-      cards.appendChild(tile(href, c.name, c.count + " ürün", withPhoto && withPhoto.foto));
+      cards.appendChild(tile(href, c.name, c.count ? c.count + " ürün" : "Yakında", withPhoto && withPhoto.foto));
     });
     cards.appendChild(tile("#urunler", "Tüm Ürünler", products.length + " ürün", "", "all"));
   }
@@ -1096,7 +1102,7 @@
     var inner = el("div", "wrap cat-panel-inner");
     var head = el("div", "cat-panel-head");
     head.appendChild(el("strong", null, name));
-    var all = el("a", "cat-panel-all", "Hepsini gör (" + items.length + ") →"); all.href = href;
+    var all = el("a", "cat-panel-all", items.length ? "Hepsini gör (" + items.length + ") →" : "Yakında burada"); all.href = href;
     all.onclick = function () { closePanel(); };
     head.appendChild(all);
     inner.appendChild(head);
@@ -1133,6 +1139,8 @@
     var view = "home", cat = null;
     if (h === "urunler") { view = "urunler"; cat = "Tümü"; }
     else if (h.indexOf("kategori-") === 0) {
+      // Kapatılan kategorinin eski bağlantısı yeni kategoriyi açar
+      Object.keys(KAPANAN).forEach(function (k) { if (h === "kategori-" + slug(k)) h = "kategori-" + slug(KAPANAN[k]); });
       var products = (state.data && state.data.Urunler) || [];
       var found = categories(products).filter(function (c) { return "kategori-" + slug(c.name) === h; })[0];
       if (found) { view = "urunler"; cat = found.name; }
